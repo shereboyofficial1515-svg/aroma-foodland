@@ -92,14 +92,35 @@ body.nav-open { overflow: hidden; }
   .mobile-only-link { display: flex; align-items: center; gap: var(--space-3); width: 100%; padding: 0.5rem 0; font-size: var(--fs-md); color: var(--text-secondary); }
 }
 
-/* --- Hero --- */
-.hero { padding: var(--space-10) 0 var(--space-8); overflow: hidden; }
-.hero .container { display: grid; grid-template-columns: 1.1fr 1fr; gap: var(--space-8); align-items: center; }
-.hero-copy .kicker { color: var(--primary-color); font-weight: 600; font-size: var(--fs-sm); margin-bottom: var(--space-3); display: block; }
-.hero-copy h1 { margin-bottom: var(--space-4); }
+/* --- Hero: full-bleed background photo with a warm dark gradient behind
+   the text for contrast. Photo: free-licensed (Pexels — "West African
+   Jollof rice with fried plantains" by Studio Saiz), no attribution
+   required, hotlinked from Pexels' CDN. Swap the URL below to change it. */
+.hero {
+  --hero-image: url('https://images.pexels.com/photos/17952748/pexels-photo-17952748.jpeg?auto=compress&cs=tinysrgb&w=1920');
+  position: relative;
+  overflow: hidden;
+  min-height: 560px;
+  display: flex;
+  align-items: center;
+  padding: var(--space-10) 0 var(--space-8);
+  background:
+    linear-gradient(100deg, rgba(20, 14, 10, 0.88) 0%, rgba(20, 14, 10, 0.6) 45%, rgba(20, 14, 10, 0.25) 80%),
+    var(--hero-image) center/cover no-repeat;
+}
+.hero-copy { max-width: 640px; }
+.hero-copy .kicker { color: var(--accent-color); font-weight: 600; font-size: var(--fs-sm); margin-bottom: var(--space-3); display: block; }
+.hero-copy h1 { margin-bottom: var(--space-4); color: #fff; }
+.hero-copy .lede { color: rgba(255, 255, 255, 0.85); }
 .hero-actions { display: flex; flex-wrap: wrap; gap: var(--space-3); margin-top: var(--space-6); }
-.hero-media { position: relative; border-radius: var(--radius-lg); overflow: hidden; aspect-ratio: 4/3; box-shadow: var(--shadow-lg); }
-@media (max-width: 860px) { .hero .container { grid-template-columns: 1fr; } .hero-media { order: -1; } }
+.hero-actions .btn-outline { border-color: rgba(255, 255, 255, 0.55); color: #fff; }
+.hero-actions .btn-outline:hover:not(:disabled) { border-color: #fff; color: #fff; background: rgba(255, 255, 255, 0.12); }
+.hero-actions .btn-ghost { color: #fff; }
+.hero-actions .btn-ghost:hover:not(:disabled) { background: rgba(255, 255, 255, 0.14); }
+@media (max-width: 860px) {
+  .hero { min-height: 460px; padding: var(--space-8) 0; }
+  .hero-copy { max-width: none; }
+}
 
 /* --- Image placeholder component (reused wherever a real photo is missing) --- */
 .img-placeholder {
