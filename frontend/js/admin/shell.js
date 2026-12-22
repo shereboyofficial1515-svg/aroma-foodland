@@ -33,6 +33,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     customers: 'Customers', reservations: 'Reservations', bookings: 'Catering & Hotel Bookings',
     reviews: 'Reviews', gallery: 'Gallery', promotions: 'Promotions', ai: 'AI Assistant',
     settings: 'Settings', audit: 'Audit Logs', messages: 'Contact Messages', services: 'Services',
+    deliveries: 'Deliveries', riders: 'Riders',
   };
 
   // Some sections are gated further by role (e.g. only managers can delete
@@ -43,7 +44,10 @@ document.addEventListener('DOMContentLoaded', async () => {
     nav.querySelector('[data-section="settings"]').style.display = 'none';
   }
 
+  let current = null;
   async function activate(section) {
+    window.AdminSections[current]?.leave?.(); // stops that section's live updates
+    current = section;
     nav.querySelectorAll('[data-section]').forEach((b) => b.classList.toggle('is-active', b.getAttribute('data-section') === section));
     document.querySelectorAll('.admin-section').forEach((p) => p.classList.toggle('is-active', p.getAttribute('data-panel') === section));
     titleEl.textContent = SECTION_TITLES[section] || section;
@@ -74,6 +78,12 @@ document.addEventListener('DOMContentLoaded', async () => {
     box.appendChild(table);
   });
   new MutationObserver(wrapTables).observe(document.querySelector('.admin-main'), { childList: true, subtree: true });
+
+  // A rejected delivery needs someone to act, whichever section is open.
+  window.AromaLive.watch({
+    refresh: () => {},
+    onEvent: (type, data) => { if (type === 'delivery' && data.status === 'rejected' && !data.email) window.AromaUI.toast('A rider rejected a delivery. Open Orders to send it to someone else.', 'error', 8000); },
+  });
 
   activate('dashboard');
 });

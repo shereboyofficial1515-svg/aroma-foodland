@@ -10,9 +10,9 @@ window.AdminSections.reviews = {
           <thead><tr><th>Customer</th><th>Rating</th><th>Comment</th><th>Status</th><th>Actions</th></tr></thead>
           <tbody>${reviews.map((r) => `
             <tr>
-              <td>${r.profiles?.full_name || 'Guest'}</td>
+              <td>${window.AromaRender.escapeHtml(r.profiles?.full_name || 'Guest')}</td>
               <td>${r.rating}★</td>
-              <td>${(r.comment || '').slice(0, 80)}</td>
+              <td>${window.AromaRender.escapeHtml((r.comment || '').slice(0, 80))}</td>
               <td>
                 ${r.is_approved ? '<span class="badge badge-success">Approved</span>' : '<span class="badge badge-warning">Pending</span>'}
                 ${r.is_hidden ? '<span class="badge badge-neutral">Hidden</span>' : ''}

@@ -43,8 +43,34 @@ document.addEventListener('DOMContentLoaded', async () => {
   const info = (iconName, term, html) => (html ? `<div>${icon(iconName)}<dt>${term}</dt><dd>${html}</dd></div>` : '');
   const sum = (term, value, cls = '') => `<div class="${cls}"><dt>${term}</dt><dd>${value}</dd></div>`;
 
-  try {
+  // Live delivery progress, for delivery orders that are still open.
+  const tracking = window.AromaOrderTracking.create(id);
+  let shownStatus = null;
+  let watching = false;
+
+  async function load() {
     const { order } = await window.AromaApi.get(`/orders/${encodeURIComponent(id)}`);
+    render(order);
+    if (order.order_type !== 'delivery') return;
+    await tracking.load().catch(() => { /* the order itself still shows */ });
+    if (watching || Status.group(order.status) !== 'pending') return;
+    watching = true;
+    const refresh = async () => {
+      const { order_status: status } = await tracking.load();
+      if (status !== shownStatus) await load();
+    };
+    window.AromaLive.watch({
+      refresh,
+      onEvent: (type, data) => {
+        if (data.order_id !== id) return;
+        if (type === 'location') tracking.moveRider(data);
+        else refresh().catch(() => {});
+      },
+    });
+  }
+
+  function render(order) {
+    shownStatus = order.status;
     const pay = Status.payment(order);
     const items = order.order_items || [];
     const count = items.reduce((n, it) => n + it.quantity, 0);
@@ -102,6 +128,11 @@ document.addEventListener('DOMContentLoaded', async () => {
           </dl>
         </section>
       </div>`;
+    contentEl.querySelector('.od-main').before(tracking.el);
+  }
+
+  try {
+    await load();
   } catch (err) {
     problem('Could not load this order', friendlyError(err));
   }

@@ -8,7 +8,7 @@ window.AdminSections.audit = {
         <tbody>${logs.map((l) => `
           <tr>
             <td>${new Date(l.created_at).toLocaleString('en-NG')}</td>
-            <td>${l.profiles?.full_name || 'System'}</td>
+            <td>${window.AromaRender.escapeHtml(l.profiles?.full_name || 'System')}</td>
             <td>${l.action.replace(/_/g, ' ')}</td>
             <td>${l.resource_type || '—'}${l.resource_id ? ` #${String(l.resource_id).slice(0, 8)}` : ''}</td>
           </tr>`).join('') || '<tr><td colspan="4">No audit logs yet</td></tr>'}</tbody>

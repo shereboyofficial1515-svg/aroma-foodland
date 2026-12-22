@@ -57,6 +57,10 @@
               <label for="delivery_address_text">Delivery address</label>
               <textarea id="delivery_address_text" placeholder="Street, area, landmark…"></textarea>
               <span class="error-text">A delivery address is required.</span>
+              <div class="checkout-pin">
+                <button type="button" class="btn btn-outline btn-sm" id="pin-btn"><i data-icon="mapPin" data-size="16"></i> <span>Pin my current location</span></button>
+                <span class="hint" id="pin-status" role="status">Optional. Use it if you're at the delivery address now, so your rider can find you.</span>
+              </div>
             </div>
 
             <div class="field">

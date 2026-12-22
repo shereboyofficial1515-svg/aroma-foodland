@@ -1,6 +1,7 @@
 User-agent: *
 Allow: /
 Disallow: /admin.html
+Disallow: /rider.html
 Disallow: /account.html
 Disallow: /checkout.html
 Disallow: /cart.html

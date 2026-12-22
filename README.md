@@ -61,7 +61,8 @@ aroma-foodland/
 2. **Database** → SQL Editor → run, **in this exact order**:
    1. `database/schema.sql`
    2. `database/policies.sql`
-   3. `database/seed.sql` (optional — dev/demo data only; skip in production or edit it first)
+   3. `database/migrations/003_rider_delivery.sql` (riders and delivery tracking)
+   4. `database/seed.sql` (optional — dev/demo data only; skip in production or edit it first)
 3. **Storage** → create these buckets, each set to **public** (read):
    - `meal-images`
    - `gallery`
@@ -146,6 +147,24 @@ Note: Supabase Auth sends its own emails (signup confirmation, password reset) u
 1. Get an API key from [Google AI Studio](https://aistudio.google.com/apikey).
 2. Set `GEMINI_API_KEY` in `.env`. `GEMINI_MODEL` defaults to `gemini-2.0-flash`.
 3. Optionally tune the assistant's tone/instructions from the admin dashboard (**Admin → AI Assistant**) rather than redeploying — this only updates `restaurant_settings.ai_system_prompt`, never the API key.
+
+---
+
+## 8a. Riders and delivery tracking
+
+1. Run `database/migrations/003_rider_delivery.sql` in the Supabase SQL Editor **before** deploying this code. It only adds things and is safe to run twice.
+2. An admin adds riders under **Admin → Riders**. Riders sign in on the normal login page and land on `rider.html`.
+3. When a delivery order is marked *ready*, **SEND TO RIDER** appears beside it in **Admin → Orders**. Follow, reassign or withdraw it in **Admin → Deliveries**.
+4. Riders are emailed through Resend (§7). If an email fails, the assignment stands; it is retried up to 5 times and can be resent.
+5. *Optional:* set `OPENROUTESERVICE_API_KEY` (free at openrouteservice.org) for road routes and arrival times. Without it tracking works, but no ETA is shown.
+
+How it behaves:
+
+- **Order, payment and delivery statuses are separate.** `deliveries.status` runs assigned → accepted → picked up → out for delivery → delivered, or rejected / cancelled. Only *out for delivery* and *delivered* move the order on. The rules are enforced by functions in the migration, including one live assignment per order.
+- **Location** comes from the rider's browser, over HTTPS, only while a delivery is on the road. Only the latest position is stored and it is deleted when the delivery ends. A web page can't read GPS while the phone is locked or another app is in front; continuous background tracking would need a native app.
+- **The destination is on the map only if the customer pinned it at checkout.** Written addresses are never turned into guessed coordinates.
+- **Live updates** use Server-Sent Events (`GET /api/v1/stream`) with polling as a fallback. Connections are held in memory, so with several API instances some pages rely on polling.
+- **Map tiles** come from OpenStreetMap's public servers, which suit light use. For heavy traffic, change the tile URL in `frontend/js/delivery.js` to a paid provider.
 
 ---
 

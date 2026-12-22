@@ -140,3 +140,7 @@
 .credit-list li { display: grid; grid-template-columns: 74px 1fr; gap: var(--space-3); align-items: center; padding: var(--space-3); border-radius: var(--radius-md); background: var(--surface-alt); font-size: var(--fs-xs); }
 .credit-list img { width: 74px; height: 74px; object-fit: contain; }
 .credit-list a { color: var(--primary-dark); text-decoration: underline; }
+
+/* Checkout: optional map pin for the rider */
+.checkout-pin { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); }
+.checkout-pin .hint { flex: 1 1 220px; }

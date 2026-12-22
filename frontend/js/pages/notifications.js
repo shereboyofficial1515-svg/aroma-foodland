@@ -1,5 +1,6 @@
 document.addEventListener('DOMContentLoaded', async () => {
   const { emptyState, friendlyError, toast } = window.AromaUI;
+  const { escapeHtml } = window.AromaRender;
   const listEl = document.getElementById('notifications-list');
 
   await window.AromaAuth.init();
@@ -14,8 +15,8 @@ document.addEventListener('DOMContentLoaded', async () => {
       listEl.innerHTML = notifications.map((n) => `
         <div class="list-row" data-id="${n.id}" style="${n.is_read ? '' : 'border-left:3px solid var(--primary-color);'}">
           <div class="list-row-main">
-            <strong>${n.title}</strong>
-            <span class="text-muted" style="font-size:var(--fs-sm);">${n.message}</span>
+            <strong>${escapeHtml(n.title)}</strong>
+            <span class="text-muted" style="font-size:var(--fs-sm);">${escapeHtml(n.message)}</span>
             <span class="text-muted" style="font-size:var(--fs-xs);">${new Date(n.created_at).toLocaleString('en-NG')}</span>
           </div>
           <div class="flex gap-2">

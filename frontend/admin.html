@@ -12,6 +12,7 @@
   <link rel="stylesheet" href="css/tokens.css" />
   <link rel="stylesheet" href="css/base.css" />
   <link rel="stylesheet" href="css/components.css" />
+  <link rel="stylesheet" href="css/delivery.css" />
 </head>
 
 <body>
@@ -23,6 +24,8 @@
           <button data-section="dashboard" class="is-active"><i data-icon="dashboard" data-size="18"></i>
             Dashboard</button>
           <button data-section="orders"><i data-icon="orders" data-size="18"></i> Orders</button>
+          <button data-section="deliveries"><i data-icon="truck" data-size="18"></i> Deliveries</button>
+          <button data-section="riders"><i data-icon="user" data-size="18"></i> Riders</button>
           <button data-section="meals"><i data-icon="utensils" data-size="18"></i> Meals</button>
           <button data-section="categories"><i data-icon="menu" data-size="18"></i> Categories</button>
           <button data-section="services"><i data-icon="party" data-size="18"></i> Services</button>
@@ -49,6 +52,8 @@
 
         <section class="admin-section is-active" data-panel="dashboard" id="panel-dashboard"></section>
         <section class="admin-section" data-panel="orders" id="panel-orders"></section>
+        <section class="admin-section" data-panel="deliveries" id="panel-deliveries"></section>
+        <section class="admin-section" data-panel="riders" id="panel-riders"></section>
         <section class="admin-section" data-panel="meals" id="panel-meals"></section>
         <section class="admin-section" data-panel="categories" id="panel-categories"></section>
         <section class="admin-section" data-panel="services" id="panel-services"></section>
@@ -85,7 +90,12 @@
   <script src="js/admin/meals.js"></script>
   <script src="js/admin/categories.js"></script>
   <script src="js/admin/services.js"></script>
+  <script src="js/live.js"></script>
+  <script src="js/delivery.js"></script>
+  <script src="js/admin/send-to-rider.js"></script>
   <script src="js/admin/orders.js"></script>
+  <script src="js/admin/deliveries.js"></script>
+  <script src="js/admin/riders.js"></script>
   <script src="js/admin/customers.js"></script>
   <script src="js/admin/reservations.js"></script>
   <script src="js/admin/bookings.js"></script>

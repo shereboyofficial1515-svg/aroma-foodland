@@ -21,14 +21,14 @@ window.AdminSections.dashboard = {
           <h3>Recent Orders</h3>
           <table class="admin-table" style="margin-top:12px;">
             <thead><tr><th>Order</th><th>Customer</th><th>Total</th><th>Status</th></tr></thead>
-            <tbody>${d.recent_orders.map((o) => `<tr><td>#${o.order_number}</td><td>${o.customer_name}</td><td>${formatNaira(o.total)}</td><td><span class="badge badge-accent">${o.status}</span></td></tr>`).join('') || '<tr><td colspan="4">No orders yet</td></tr>'}</tbody>
+            <tbody>${d.recent_orders.map((o) => `<tr><td>#${o.order_number}</td><td>${window.AromaRender.escapeHtml(o.customer_name)}</td><td>${formatNaira(o.total)}</td><td><span class="badge badge-accent">${o.status}</span></td></tr>`).join('') || '<tr><td colspan="4">No orders yet</td></tr>'}</tbody>
           </table>
         </div>
         <div>
           <h3>Popular Meals</h3>
           <table class="admin-table" style="margin-top:12px;">
             <thead><tr><th>Meal</th><th>Rating</th><th>Reviews</th></tr></thead>
-            <tbody>${d.popular_meals.map((m) => `<tr><td>${m.name}</td><td>${Number(m.rating_avg).toFixed(1)}</td><td>${m.rating_count}</td></tr>`).join('') || '<tr><td colspan="3">No data yet</td></tr>'}</tbody>
+            <tbody>${d.popular_meals.map((m) => `<tr><td>${window.AromaRender.escapeHtml(m.name)}</td><td>${Number(m.rating_avg).toFixed(1)}</td><td>${m.rating_count}</td></tr>`).join('') || '<tr><td colspan="3">No data yet</td></tr>'}</tbody>
           </table>
         </div>
       </div>
@@ -37,7 +37,7 @@ window.AdminSections.dashboard = {
         <h3>Recent Reviews</h3>
         <table class="admin-table" style="margin-top:12px;">
           <thead><tr><th>Customer</th><th>Rating</th><th>Comment</th><th>Status</th></tr></thead>
-          <tbody>${d.recent_reviews.map((r) => `<tr><td>${r.profiles?.full_name || 'Guest'}</td><td>${r.rating}★</td><td>${(r.comment || '').slice(0, 60)}</td><td>${r.is_approved ? '<span class="badge badge-success">Approved</span>' : '<span class="badge badge-warning">Pending</span>'}</td></tr>`).join('') || '<tr><td colspan="4">No reviews yet</td></tr>'}</tbody>
+          <tbody>${d.recent_reviews.map((r) => `<tr><td>${window.AromaRender.escapeHtml(r.profiles?.full_name || 'Guest')}</td><td>${r.rating}★</td><td>${window.AromaRender.escapeHtml((r.comment || '').slice(0, 60))}</td><td>${r.is_approved ? '<span class="badge badge-success">Approved</span>' : '<span class="badge badge-warning">Pending</span>'}</td></tr>`).join('') || '<tr><td colspan="4">No reviews yet</td></tr>'}</tbody>
         </table>
       </div>`;
   },

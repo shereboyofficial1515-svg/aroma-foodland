@@ -15,7 +15,7 @@ window.AdminSections.reservations = {
           <thead><tr><th>Customer</th><th>Date</th><th>Time</th><th>Guests</th><th>Status</th><th>Update</th></tr></thead>
           <tbody>${reservations.map((r) => `
             <tr>
-              <td>${r.customer_name}<br/><span class="text-muted" style="font-size:var(--fs-xs);">${r.customer_phone}</span></td>
+              <td>${window.AromaRender.escapeHtml(r.customer_name)}<br/><span class="text-muted" style="font-size:var(--fs-xs);">${window.AromaRender.escapeHtml(r.customer_phone)}</span></td>
               <td>${r.reservation_date}</td>
               <td>${r.reservation_time}</td>
               <td>${r.guests}</td>

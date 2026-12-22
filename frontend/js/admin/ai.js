@@ -16,7 +16,7 @@ window.AdminSections.ai = {
       <h3>Recent Conversations</h3>
       <table class="admin-table" style="margin-top:12px;">
         <thead><tr><th>User</th><th>Last message</th></tr></thead>
-        <tbody>${conversations.map((c) => `<tr><td>${c.profiles?.full_name || 'Guest'}</td><td>${new Date(c.last_message_at).toLocaleString('en-NG')}</td></tr>`).join('') || '<tr><td colspan="2">No conversations yet</td></tr>'}</tbody>
+        <tbody>${conversations.map((c) => `<tr><td>${window.AromaRender.escapeHtml(c.profiles?.full_name || 'Guest')}</td><td>${new Date(c.last_message_at).toLocaleString('en-NG')}</td></tr>`).join('') || '<tr><td colspan="2">No conversations yet</td></tr>'}</tbody>
       </table>`;
 
     document.getElementById('ai-settings-form').addEventListener('submit', async (e) => {

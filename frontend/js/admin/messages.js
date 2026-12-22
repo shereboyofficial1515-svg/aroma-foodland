@@ -15,18 +15,18 @@ window.AdminSections.messages = {
         ${messages.length ? messages.map((m) => `
           <div class="list-row" style="align-items:flex-start; ${m.is_read ? '' : 'border-left:3px solid var(--primary-color);'}">
             <div class="list-row-main" style="flex:1;">
-              <strong>${m.subject || 'General inquiry'}</strong>
+              <strong>${window.AromaRender.escapeHtml(m.subject || 'General inquiry')}</strong>
               <div class="list-row-meta">
-                <span>${m.name}</span>
-                <span><a href="mailto:${m.email}">${m.email}</a></span>
-                ${m.phone ? `<span>${m.phone}</span>` : ''}
+                <span>${window.AromaRender.escapeHtml(m.name)}</span>
+                <span><a href="mailto:${window.AromaRender.escapeHtml(m.email)}">${window.AromaRender.escapeHtml(m.email)}</a></span>
+                ${m.phone ? `<span>${window.AromaRender.escapeHtml(m.phone)}</span>` : ''}
                 <span>${new Date(m.created_at).toLocaleString('en-NG')}</span>
               </div>
-              <p style="margin-top:8px; font-size:var(--fs-sm); color:var(--text-secondary); white-space:pre-wrap;">${m.message}</p>
+              <p style="margin-top:8px; font-size:var(--fs-sm); color:var(--text-secondary); white-space:pre-wrap;">${window.AromaRender.escapeHtml(m.message)}</p>
             </div>
             <div class="flex gap-2">
               ${!m.is_read ? `<button class="btn btn-ghost btn-sm" data-read="${m.id}">Mark read</button>` : '<span class="badge badge-success">Read</span>'}
-              <a class="btn btn-outline btn-sm" href="mailto:${m.email}?subject=Re: ${encodeURIComponent(m.subject || 'Your message to Aroma FoodLand')}">Reply</a>
+              <a class="btn btn-outline btn-sm" href="mailto:${window.AromaRender.escapeHtml(m.email)}?subject=Re: ${encodeURIComponent(m.subject || 'Your message to Aroma FoodLand')}">Reply</a>
             </div>
           </div>`).join('') : emptyState({ icon: 'mail', title: 'No messages', message: unreadOnly ? 'No unread messages.' : 'Contact form submissions will appear here.' })}`;
             AromaIcons.hydrateIcons(panel);

@@ -20,10 +20,10 @@ window.AdminSections.bookings = {
           <thead><tr><th>Customer</th>${activeTab === 'catering' ? '<th>Event</th><th>Date</th><th>Location</th>' : '<th>Check-in</th><th>Check-out</th><th>Room</th>'}<th>Status</th><th>Actions</th></tr></thead>
           <tbody>${bookings.map((b) => `
             <tr>
-              <td>${b.customer_name}<br/><span class="text-muted" style="font-size:var(--fs-xs);">${b.customer_phone}</span></td>
+              <td>${window.AromaRender.escapeHtml(b.customer_name)}<br/><span class="text-muted" style="font-size:var(--fs-xs);">${window.AromaRender.escapeHtml(b.customer_phone)}</span></td>
               ${activeTab === 'catering'
-                ? `<td>${b.event_type.replace('_', ' ')}</td><td>${b.event_date}</td><td>${b.location}</td>`
-                : `<td>${b.check_in}</td><td>${b.check_out}</td><td>${b.room_type || 'Any'}</td>`}
+                ? `<td>${b.event_type.replace('_', ' ')}</td><td>${b.event_date}</td><td>${window.AromaRender.escapeHtml(b.location)}</td>`
+                : `<td>${b.check_in}</td><td>${b.check_out}</td><td>${window.AromaRender.escapeHtml(b.room_type || 'Any')}</td>`}
               <td><span class="badge badge-accent">${b.status}</span></td>
               <td>
                 <select data-booking-status="${b.id}">${STATUSES.map((s) => `<option value="${s}" ${s === b.status ? 'selected' : ''}>${s}</option>`).join('')}</select>

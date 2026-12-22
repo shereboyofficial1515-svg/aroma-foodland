@@ -8,7 +8,8 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   await window.AromaAuth.init();
   const next = new URLSearchParams(window.location.search).get('next');
-  if (window.AromaAuth.user) { window.location.href = next ? decodeURIComponent(next) : 'account.html'; return; }
+  const home = () => (window.AromaAuth.user.role === 'rider' ? 'rider.html' : 'account.html');
+  if (window.AromaAuth.user) { window.location.href = next ? decodeURIComponent(next) : home(); return; }
 
   toggleBtn.addEventListener('click', () => {
     const show = passwordInput.type === 'password';
@@ -48,7 +49,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       try {
         await window.AromaAuth.login(email, password);
         toast('Welcome back!', 'success');
-        window.location.href = next ? decodeURIComponent(next) : 'account.html';
+        window.location.href = next ? decodeURIComponent(next) : home();
       } catch (err) {
         if (err.code === 'EMAIL_NOT_VERIFIED') {
           showNotice(noticePanelHtml({

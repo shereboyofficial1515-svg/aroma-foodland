@@ -270,14 +270,15 @@ function renderNewsletter() {
 }
 
 function applyAuthUI(user) {
+  const home = user?.role === 'rider' ? 'rider.html' : 'account.html';
   document.querySelectorAll('[data-auth-slot]').forEach((el) => {
-    el.href = user ? 'account.html' : 'login.html';
+    el.href = user ? home : 'login.html';
     const textEl = el.querySelector('[data-auth-slot-text]');
     const label = user ? `Hi, ${user.full_name?.split(' ')[0] || 'there'}` : 'Sign in';
     if (textEl) textEl.textContent = label;
     else el.textContent = label; // fallback for any slot without the inner span
   });
-  document.querySelectorAll('[data-auth-icon]').forEach((el) => { el.href = user ? 'account.html' : 'login.html'; });
+  document.querySelectorAll('[data-auth-icon]').forEach((el) => { el.href = user ? home : 'login.html'; });
   document.querySelectorAll('[data-require-auth]').forEach((el) => { el.href = user ? el.href : 'login.html'; });
   document.querySelectorAll('[data-staff-only]').forEach((el) => {
     const staff = user && ['staff', 'manager', 'admin', 'super_admin'].includes(user.role);

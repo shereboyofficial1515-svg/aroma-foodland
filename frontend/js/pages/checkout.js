@@ -17,6 +17,31 @@ document.addEventListener('DOMContentLoaded', async () => {
   document.getElementById('customer_name').value = user.full_name || '';
   document.getElementById('customer_phone').value = user.phone || '';
 
+  // Optional exact position for the rider. Sent only if the customer asks for it.
+  let deliveryPin = null;
+  const pinBtn = document.getElementById('pin-btn');
+  const pinStatus = document.getElementById('pin-status');
+  AromaIcons.hydrateIcons(pinBtn);
+  function setPin(pin, message) {
+    deliveryPin = pin;
+    pinBtn.querySelector('span').textContent = pin ? 'Remove pin' : 'Pin my current location';
+    pinStatus.textContent = message;
+  }
+  pinBtn.addEventListener('click', () => {
+    if (deliveryPin) { setPin(null, 'Pin removed. Your rider will use the written address.'); return; }
+    if (!navigator.geolocation) { setPin(null, "This browser can't share a location. Your written address is enough."); return; }
+    pinBtn.disabled = true;
+    pinStatus.textContent = 'Finding your location…';
+    navigator.geolocation.getCurrentPosition(({ coords }) => {
+      pinBtn.disabled = false;
+      if (coords.accuracy > 200) { setPin(null, "Your location isn't precise enough to pin right now. Your written address is enough."); return; }
+      setPin({ latitude: coords.latitude, longitude: coords.longitude }, `Location pinned, accurate to about ${Math.max(1, Math.round(coords.accuracy))} m. Please still write the address.`);
+    }, (err) => {
+      pinBtn.disabled = false;
+      setPin(null, err.code === err.PERMISSION_DENIED ? 'Location is blocked for this site. Your written address is enough.' : 'Your location could not be found. Your written address is enough.');
+    }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 30000 });
+  });
+
   let deliveryFee = 0;
   let cartEmpty = true;
 
@@ -84,6 +109,7 @@ document.addEventListener('DOMContentLoaded', async () => {
           customer_phone: document.getElementById('customer_phone').value.trim(),
           customer_email: document.getElementById('customer_email').value.trim(),
           delivery_address_text: document.getElementById('delivery_address_text').value.trim() || null,
+          delivery_pin: form.order_type.value === 'delivery' ? deliveryPin : null,
           special_instructions: document.getElementById('special_instructions').value.trim() || null,
           idempotency_key: idempotencyKey,
         });
