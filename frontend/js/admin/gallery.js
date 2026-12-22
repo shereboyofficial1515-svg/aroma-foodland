@@ -9,7 +9,7 @@ window.AdminSections.gallery = {
         <div class="admin-toolbar">
           <form id="gallery-upload-form" class="flex gap-3" style="align-items:center;">
             <select id="gallery-category"><option value="interior">Interior</option><option value="exterior">Exterior</option><option value="food">Food</option><option value="events">Events</option><option value="hotel">Hotel</option><option value="general">General</option></select>
-            <input type="file" id="gallery-files" accept="image/*" multiple required />
+            <input type="file" id="gallery-files" accept="image/jpeg,image/png,image/webp" multiple required />
             <button type="submit" class="btn btn-primary btn-sm" id="gallery-upload-btn">Upload</button>
           </form>
         </div>
@@ -25,11 +25,12 @@ window.AdminSections.gallery = {
         const btn = document.getElementById('gallery-upload-btn');
         const files = document.getElementById('gallery-files').files;
         if (!files.length) return;
-        const fd = new FormData();
-        Array.from(files).forEach((f) => fd.append('images', f));
-        fd.append('category', document.getElementById('gallery-category').value);
         const run = window.AromaUI.withButtonLoading(btn, async () => {
-          try { await window.AromaApi.upload('/gallery', fd); toast('Images uploaded.', 'success'); load(); }
+          try {
+            const fd = new FormData();
+            for (const file of files) fd.append('images', await window.AromaImages.prepare(file));
+            fd.append('category', document.getElementById('gallery-category').value);
+            await window.AromaApi.upload('/gallery', fd); toast('Images uploaded.', 'success'); load(); }
           catch (err) { toast(friendlyError(err), 'error'); }
         });
         run();

@@ -162,9 +162,9 @@ const remove = asyncHandler(async (req, res) => {
 
 // ---------------------------------------------------------------------------
 // POST /api/v1/meals/:id/images  (staff+) — upload one or more images.
-// ?replace=true first removes every existing image for this meal (DB row +
-// Storage object) so the new upload becomes the sole/primary photo — used by
-// the admin "replace food image" flow so old files never go orphaned.
+// ?replace=true makes the new upload the sole/primary photo. The old photos are
+// only removed once the new one is stored and linked, so a failed upload never
+// leaves the meal without its photo.
 // ---------------------------------------------------------------------------
 const uploadImages = asyncHandler(async (req, res) => {
   const { id } = req.params;
@@ -175,33 +175,45 @@ const uploadImages = asyncHandler(async (req, res) => {
   const { data: meal } = await supabaseAdmin.from('meals').select('id, primary_image_url').eq('id', id).single();
   if (!meal) throw new AppError('Meal not found.', 404, 'NOT_FOUND');
 
-  if (replace) {
-    const { data: existing } = await supabaseAdmin.from('meal_images').select('*').eq('meal_id', id);
-    for (const image of existing || []) {
-      const path = image.image_url.split('/meal-images/')[1];
-      // eslint-disable-next-line no-await-in-loop
-      if (path) await deleteImage('meal-images', path);
-    }
-    await supabaseAdmin.from('meal_images').delete().eq('meal_id', id);
-  }
+  const { data: previous } = replace
+    ? await supabaseAdmin.from('meal_images').select('*').eq('meal_id', id)
+    : { data: [] };
 
   const uploaded = [];
   for (const file of files) {
     // eslint-disable-next-line no-await-in-loop
-    const { url } = await uploadImage('meal-images', file, id);
-    uploaded.push(url);
+    uploaded.push(await uploadImage('meal-images', file, id));
   }
 
-  const rows = uploaded.map((url, i) => ({ meal_id: id, image_url: url, display_order: i }));
+  const rows = uploaded.map(({ url }, i) => ({ meal_id: id, image_url: url, display_order: i }));
   const { data: images, error } = await supabaseAdmin.from('meal_images').insert(rows).select();
-  if (error) throw new AppError('Images uploaded but could not be linked to the meal.', 500, 'LINK_FAILED');
+  if (error) {
+    console.error('[mealsController] could not link images:', error);
+    for (const { path } of uploaded) await deleteImage('meal-images', path); // eslint-disable-line no-await-in-loop
+    throw new AppError('Images uploaded but could not be linked to the meal.', 500, 'LINK_FAILED');
+  }
 
-  if (replace || !meal.primary_image_url) {
-    await supabaseAdmin.from('meals').update({ primary_image_url: uploaded[0] }).eq('id', id);
+  let primaryUrl = meal.primary_image_url;
+  if (replace || !primaryUrl) {
+    primaryUrl = uploaded[0].url;
+    const { error: primaryError } = await supabaseAdmin.from('meals').update({ primary_image_url: primaryUrl }).eq('id', id);
+    if (primaryError) {
+      console.error('[mealsController] could not set the primary image:', primaryError);
+      throw new AppError('The photo was uploaded but could not be set as the meal photo. Please try again.', 500, 'LINK_FAILED');
+    }
+  }
+
+  if (previous?.length) {
+    await supabaseAdmin.from('meal_images').delete().in('id', previous.map((image) => image.id));
+    for (const image of previous) {
+      const path = image.image_url.split('/meal-images/')[1];
+      // eslint-disable-next-line no-await-in-loop
+      if (path) await deleteImage('meal-images', path);
+    }
   }
 
   await recordAudit({ userId: req.user.id, action: 'meal_images_uploaded', resourceType: 'meal', resourceId: id, metadata: { count: uploaded.length, replace }, ip: req.ip });
-  res.status(201).json({ success: true, images });
+  res.status(201).json({ success: true, images, primary_image_url: primaryUrl });
 });
 
 const deleteMealImage = asyncHandler(async (req, res) => {

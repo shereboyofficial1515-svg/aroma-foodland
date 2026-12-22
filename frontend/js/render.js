@@ -28,6 +28,20 @@ function mealImageHtml(meal, { eager = false } = {}) {
     : `<div class="img-placeholder" role="img" aria-label="${escapeHtml(meal.name)}">${AromaIcons.icon('utensils', { size: 30 })}</div>`;
 }
 
+// A photo that fails to load is swapped for the same neutral tile used when
+// there is no photo, instead of a broken-image icon. The failure is still
+// logged so it can be traced. (Capture phase: image errors don't bubble.)
+document.addEventListener('error', (e) => {
+  const img = e.target;
+  if (!(img instanceof HTMLImageElement) || !img.closest('.meal-card-media, .meal-hero, .gallery-grid, .admin-thumb, [data-photo]')) return;
+  console.warn('[images] could not load', img.src);
+  const tile = document.createElement('div');
+  tile.className = 'img-placeholder';
+  if (img.alt) { tile.setAttribute('role', 'img'); tile.setAttribute('aria-label', img.alt); }
+  tile.innerHTML = AromaIcons.icon('utensils', { size: 30 });
+  img.replaceWith(tile);
+}, true);
+
 function priceHtml(meal) {
   const hasDiscount = meal.discount_price && Number(meal.discount_price) < Number(meal.price);
   return `<span class="price">${hasDiscount ? `<span class="price-original">${formatNaira(meal.price)}</span>` : ''}${formatNaira(meal.discount_price || meal.price)}</span>`;

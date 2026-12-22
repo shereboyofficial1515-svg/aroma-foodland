@@ -21,7 +21,7 @@ window.AdminSections.services = {
               <td>${s.price ? formatNaira(s.price) : '—'}</td>
               <td>${s.is_active ? '<span class="badge badge-success">Active</span>' : '<span class="badge badge-neutral">Disabled</span>'}</td>
               <td>
-                <label class="btn btn-ghost btn-sm" style="cursor:pointer;">Upload image<input type="file" accept="image/*" data-upload-image="${s.id}" style="display:none;" /></label>
+                <label class="btn btn-ghost btn-sm" style="cursor:pointer;">Upload image<input type="file" accept="image/jpeg,image/png,image/webp" data-upload-image="${s.id}" style="display:none;" /></label>
                 <button class="btn btn-ghost btn-sm" data-edit="${s.id}">Edit</button>
                 <button class="btn btn-ghost btn-sm" data-toggle="${s.id}" data-current="${s.is_active}">${s.is_active ? 'Disable' : 'Enable'}</button>
                 <button class="btn btn-ghost btn-sm" data-delete="${s.id}">Delete</button>
@@ -74,9 +74,7 @@ window.AdminSections.services = {
             panel.querySelectorAll('[data-upload-image]').forEach((input) => input.addEventListener('change', async () => {
                 const file = input.files[0];
                 if (!file) return;
-                const fd = new FormData();
-                fd.append('image', file);
-                try { await window.AromaApi.upload(`/services/${input.getAttribute('data-upload-image')}/image`, fd); toast('Image uploaded.', 'success'); load(); }
+                try { const fd = new FormData(); fd.append('image', await window.AromaImages.prepare(file)); await window.AromaApi.upload(`/services/${input.getAttribute('data-upload-image')}/image`, fd); toast('Image uploaded.', 'success'); load(); }
                 catch (err) { toast(friendlyError(err), 'error'); }
             }));
         }

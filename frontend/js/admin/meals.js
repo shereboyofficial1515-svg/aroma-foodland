@@ -4,8 +4,7 @@ window.AdminSections.meals = {
     const { formatNaira } = window.AromaRender;
     const { toast, friendlyError, confirmModal, formModal } = window.AromaUI;
 
-    const MAX_BYTES = 5 * 1024 * 1024;
-    const ALLOWED_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
+    const { ALLOWED_TYPES, MAX_ORIGINAL_BYTES } = window.AromaImages;
 
     const state = { search: '', category: '', availability: '', page: 1, limit: 20 };
     let categories = [];
@@ -70,8 +69,8 @@ window.AdminSections.meals = {
           input.value = '';
           return;
         }
-        if (file.size > MAX_BYTES) {
-          errorEl.textContent = 'Image must be smaller than 5MB.';
+        if (file.size > MAX_ORIGINAL_BYTES) {
+          errorEl.textContent = 'Image must be smaller than 25MB.';
           input.value = '';
           return;
         }
@@ -124,7 +123,7 @@ window.AdminSections.meals = {
             <div id="dropzone-prompt" style="${hasImage ? 'display:none;' : ''}">
               <i data-icon="upload" data-size="28" class="icon"></i>
               <div>Drag &amp; drop a photo, or <strong>choose an image</strong></div>
-              <div class="dropzone-hint">JPG, PNG or WEBP, up to 5MB</div>
+              <div class="dropzone-hint">JPG, PNG or WEBP. Large photos are resized for you.</div>
             </div>
             <input type="file" name="image" accept="image/jpeg,image/png,image/webp" id="meal-image-input" />
           </div>
@@ -175,13 +174,14 @@ window.AdminSections.meals = {
         </div>`;
     }
 
+    // Builds the JSON body for the meal itself. The photo is sent separately, so
+    // it's left out here WITHOUT touching `data` — the caller still needs
+    // data.image afterwards to upload it.
     function cleanPayload(data) {
-      const availState = data.availability_state;
-      delete data.availability_state;
-      delete data.image;
+      const { availability_state: availState, image, ...fields } = data;
 
       const payload = {
-        ...data,
+        ...fields,
         price: Number(data.price),
         discount_price: data.discount_price ? Number(data.discount_price) : null,
         preparation_time_minutes: data.preparation_time_minutes ? Number(data.preparation_time_minutes) : undefined,
@@ -204,7 +204,7 @@ window.AdminSections.meals = {
 
     async function uploadMealPhoto(mealId, file, { replace }) {
       const fd = new FormData();
-      fd.append('images', file);
+      fd.append('images', await window.AromaImages.prepare(file));
       await window.AromaApi.upload(`/meals/${mealId}/images${replace ? '?replace=true' : ''}`, fd);
     }
 
@@ -315,7 +315,7 @@ window.AdminSections.meals = {
               catch (err) { toast(`Meal saved, but the new photo failed to upload: ${friendlyError(err)}`, 'error'); load(); return; }
             } else if (wasImageRemoved() && meal.primary_image_url) {
               try { await window.AromaApi.delete(`/meals/${meal.id}/images`); }
-              catch { /* non-fatal — meal fields already saved */ }
+              catch (err) { toast(`Meal saved, but the photo could not be removed: ${friendlyError(err)}`, 'error'); load(); return; }
             }
             toast('Meal updated.', 'success');
             load();
