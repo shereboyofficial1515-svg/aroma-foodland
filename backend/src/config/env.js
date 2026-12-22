@@ -80,6 +80,14 @@ const env = {
     },
   },
 
+  // Road routes and ETAs for delivery tracking (openrouteservice.org).
+  routing: {
+    apiKey: process.env.OPENROUTESERVICE_API_KEY || null,
+    get enabled() {
+      return Boolean(this.apiKey);
+    },
+  },
+
   rateLimit: {
     windowMs: Number(process.env.RATE_LIMIT_WINDOW_MS) || 15 * 60 * 1000,
     max: Number(process.env.RATE_LIMIT_MAX) || 200,

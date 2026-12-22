@@ -7,6 +7,8 @@ const ROLE_RANK = {
   admin: 3,
   super_admin: 4,
 };
+// 'rider' is deliberately not ranked: requireRole() refuses unranked roles, so
+// riders can never reach a staff route.
 
 // Usage: router.post('/meals', protect, requireRole('staff'), ...)
 // Grants access to the named role AND any role ranked above it, so
@@ -26,6 +28,12 @@ function requireRole(...allowedRoles) {
   };
 }
 
+// Riders only. Not even admins pass: these routes act as the signed-in rider.
+function requireRider(req, res, next) {
+  if (req.user?.profile.role !== 'rider') return next(new AppError('This area is for riders.', 403, 'FORBIDDEN'));
+  next();
+}
+
 // Only lets a user act on their own resource, unless they're staff+.
 function requireSelfOrStaff(getResourceUserId) {
   return (req, res, next) => {
@@ -42,4 +50,4 @@ function requireSelfOrStaff(getResourceUserId) {
   };
 }
 
-module.exports = { requireRole, requireSelfOrStaff, ROLE_RANK };
+module.exports = { requireRole, requireRider, requireSelfOrStaff, ROLE_RANK };

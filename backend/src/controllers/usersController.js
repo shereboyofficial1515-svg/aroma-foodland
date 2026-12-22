@@ -79,6 +79,7 @@ const updateRole = asyncHandler(async (req, res) => {
 
   const { data: target } = await supabaseAdmin.from('profiles').select('role').eq('id', id).single();
   if (!target) throw new AppError('User not found.', 404, 'NOT_FOUND');
+  if (target.role === 'rider') throw new AppError('Rider accounts are managed in the Riders section.', 400, 'IS_RIDER');
   if (ROLE_RANK[target.role] >= callerRank && req.user.profile.role !== 'super_admin') {
     throw new AppError("You can't modify a user with an equal or higher role than yours.", 403, 'FORBIDDEN');
   }
@@ -98,6 +99,9 @@ const updateStatus = asyncHandler(async (req, res) => {
   const { is_active } = req.body;
 
   if (id === req.user.id) throw new AppError('You cannot disable your own account.', 400, 'CANNOT_SELF_MODIFY');
+
+  const { data: target } = await supabaseAdmin.from('profiles').select('role').eq('id', id).maybeSingle();
+  if (target?.role === 'rider') throw new AppError('Rider accounts are managed in the Riders section.', 400, 'IS_RIDER');
 
   const { data, error } = await supabaseAdmin.from('profiles').update({ is_active }).eq('id', id).select().single();
   if (error || !data) throw new AppError('User not found.', 404, 'NOT_FOUND');

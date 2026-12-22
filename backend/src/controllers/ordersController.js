@@ -2,8 +2,9 @@ const { supabaseAdmin } = require('../config/supabase');
 const { AppError, asyncHandler } = require('../utils/AppError');
 const { createOrder } = require('../services/orderService');
 const { notify } = require('../services/notificationService');
-const { sendEmail } = require('../services/emailService');
-const templates = require('../services/emailTemplates');
+const { announceOrderStatus } = require('../services/orderStatusNotices');
+const { latestByOrder, OPEN } = require('../services/deliveryService');
+const realtime = require('../services/realtime');
 const { recordAudit } = require('../services/auditService');
 
 const isStaff = (req) => ['staff', 'manager', 'admin', 'super_admin'].includes(req.user.profile.role);
@@ -20,6 +21,7 @@ const checkout = asyncHandler(async (req, res) => {
     customerEmail: req.body.customer_email,
     addressId: req.body.address_id,
     deliveryAddressText: req.body.delivery_address_text,
+    deliveryPin: req.body.delivery_pin,
     specialInstructions: req.body.special_instructions,
     idempotencyKey: req.body.idempotency_key,
   });
@@ -58,6 +60,11 @@ const list = asyncHandler(async (req, res) => {
     throw new AppError('Could not load orders.', 500, 'FETCH_FAILED');
   }
 
+  if (isStaff(req)) {
+    const assignments = await latestByOrder(data.filter((o) => o.order_type === 'delivery').map((o) => o.id));
+    data.forEach((o) => { o.delivery = assignments[o.id] || null; });
+  }
+
   res.json({ success: true, orders: data, pagination: { page: Number(page), limit: Number(limit), total: count || 0, pages: Math.ceil((count || 0) / limit) } });
 });
 
@@ -84,33 +91,25 @@ const getById = asyncHandler(async (req, res) => {
 // ---------------------------------------------------------------------------
 // PATCH /api/v1/orders/:id/status  (staff+)
 // ---------------------------------------------------------------------------
-const STATUS_NOTIFICATIONS = {
-  confirmed: { type: 'order_confirmed', title: 'Order confirmed' },
-  preparing: { type: 'order_preparing', title: 'Your order is being prepared' },
-  ready: { type: 'order_ready', title: 'Your order is ready' },
-  out_for_delivery: { type: 'order_ready', title: 'Your order is out for delivery' },
-  completed: { type: 'order_completed', title: 'Order completed' },
-  cancelled: { type: 'order_cancelled', title: 'Order cancelled' },
-};
-
 const updateStatus = asyncHandler(async (req, res) => {
   const { id } = req.params;
   const { status } = req.body;
 
+  // While a rider has the order, the rider moves it along. Staff can still
+  // cancel, refund or complete it, which closes the delivery too.
+  const assignment = (await latestByOrder([id]))[id];
+  if (OPEN.includes(assignment?.status) && !['completed', 'cancelled', 'refunded'].includes(status)) {
+    throw new AppError(`${assignment.rider_name} has this order. Withdraw it from the rider before changing its status.`, 409, 'WITH_RIDER');
+  }
+
   const { data: order, error } = await supabaseAdmin.from('orders').update({ status }).eq('id', id).select().single();
   if (error || !order) throw new AppError('Order not found.', 404, 'NOT_FOUND');
 
-  const notifInfo = STATUS_NOTIFICATIONS[status];
-  if (notifInfo) {
-    await notify({
-      userId: order.user_id,
-      type: notifInfo.type,
-      title: notifInfo.title,
-      message: `Order #${order.order_number} is now ${status.replace('_', ' ')}.`,
-      metadata: { order_id: order.id },
-    });
+  realtime.publish('order', { order_id: id, status }, [order.user_id, assignment?.rider_id]);
+  if (OPEN.includes(assignment?.status)) {
+    await notify({ userId: assignment.rider_id, type: 'delivery_assigned', title: `Order ${status}`, message: `Order #${order.order_number} was marked ${status} by the restaurant.`, metadata: { delivery_id: assignment.id }, required: true });
   }
-  await sendEmail({ userId: order.user_id, to: order.customer_email, subject: `Order Update — #${order.order_number}`, html: templates.orderStatusUpdate(order) });
+  await announceOrderStatus(order);
   await recordAudit({ userId: req.user.id, action: 'order_status_changed', resourceType: 'order', resourceId: id, metadata: { status }, ip: req.ip });
 
   res.json({ success: true, order });

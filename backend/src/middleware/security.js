@@ -18,8 +18,13 @@ const helmetMiddleware = helmet({
   crossOriginResourcePolicy: { policy: 'cross-origin' },
 });
 
+const LIVE_ROUTES = /^\/api\/v1\/(rider|deliveries|stream|orders\/[^/?]+\/tracking)(?=[/?]|$)/;
+
 // General API rate limiter.
 const apiLimiter = rateLimit({
+  // Live tracking calls often, so those routes have their own limits below and
+  // don't use up the allowance for ordering and browsing.
+  skip: (req) => LIVE_ROUTES.test(req.originalUrl),
   windowMs: env.rateLimit.windowMs,
   max: env.rateLimit.max,
   standardHeaders: true,
@@ -57,4 +62,25 @@ const aiChatLimiter = rateLimit({
   message: { success: false, error: { code: 'RATE_LIMITED', message: 'You are sending messages too quickly. Please slow down.' } },
 });
 
-module.exports = { helmetMiddleware, apiLimiter, authLimiter, paymentLimiter, aiChatLimiter };
+const tooFast = { success: false, error: { code: 'RATE_LIMITED', message: 'Too many requests. Please slow down.' } };
+
+// Per address, and generous because phones on one mobile network share one.
+const liveLimiter = rateLimit({
+  windowMs: 60 * 1000,
+  max: 240,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: tooFast,
+});
+
+// Per rider. The page sends about six positions a minute.
+const locationLimiter = rateLimit({
+  windowMs: 60 * 1000,
+  max: 20,
+  standardHeaders: true,
+  legacyHeaders: false,
+  keyGenerator: (req) => req.user.id,
+  message: tooFast,
+});
+
+module.exports = { helmetMiddleware, liveLimiter, locationLimiter, apiLimiter, authLimiter, paymentLimiter, aiChatLimiter };

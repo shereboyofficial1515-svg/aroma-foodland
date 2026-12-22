@@ -57,7 +57,7 @@ async function getSettings() {
 // Creates the order + order_items atomically-ish: order first, then items;
 // if items fail to insert we roll the order back so we never leave a
 // dangling empty order. Also decrements stock for meals that track it.
-async function createOrder({ userId, orderType, customerName, customerPhone, customerEmail, addressId, deliveryAddressText, specialInstructions, idempotencyKey }) {
+async function createOrder({ userId, orderType, customerName, customerPhone, customerEmail, addressId, deliveryAddressText, deliveryPin, specialInstructions, idempotencyKey }) {
   const { lineItems, subtotal } = await priceCartForCheckout(userId);
   const settings = await getSettings();
 
@@ -77,6 +77,7 @@ async function createOrder({ userId, orderType, customerName, customerPhone, cus
       status: 'pending',
       address_id: addressId || null,
       delivery_address_text: deliveryAddressText || null,
+      ...(orderType === 'delivery' && deliveryPin ? { delivery_lat: deliveryPin.latitude, delivery_lng: deliveryPin.longitude } : {}),
       customer_name: customerName,
       customer_phone: customerPhone,
       customer_email: customerEmail,

@@ -257,6 +257,31 @@ const contactAcknowledgement = (msg) => baseLayout({
 // Internal / staff-facing alert templates (sent to restaurant_settings.email)
 // ---------------------------------------------------------------------------
 
+// Customers type these values, so they are escaped before going into an email.
+const esc = (value) => String(value ?? '').replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+
+const riderAssignment = ({ riderName, order, address, mapUrl, assignedAt, deliveryId }) => {
+  const phone = esc(order.customer_phone);
+  return baseLayout({
+    title: `New delivery \u2014 #${esc(order.order_number)}`,
+    preheaderText: `Deliver to ${esc(address)}`,
+    bodyHtml: `
+    <p>Hi ${esc(riderName)},</p>
+    <p>Order <strong>#${esc(order.order_number)}</strong> is ready and has been assigned to you. Please accept or reject it on your dashboard.</p>
+    ${detailTable([
+    detailRow('Customer', esc(order.customer_name)),
+    detailRow('Phone', `<a href="tel:${phone.replace(/[^\d+]/g, '')}" style="color:${COLOR_PRIMARY};">${phone}</a>`),
+    detailRow('Address', esc(address)),
+    detailRow('Map', `<a href="${esc(mapUrl)}" style="color:${COLOR_PRIMARY};">Open directions</a>`),
+    detailRow('Instructions', esc(order.special_instructions)),
+    detailRow('Assigned', `${new Date(assignedAt).toLocaleString('en-NG', { timeZone: 'Africa/Lagos', dateStyle: 'medium', timeStyle: 'short' })}`),
+  ])}
+    <p style="margin:16px 0 4px; font-weight:700;">Items</p>
+    <ul style="margin:0; padding-left:20px; font-size:14px;">${order.order_items.map((it) => `<li>${it.quantity}&times; ${esc(it.meal_name)}${it.special_instructions ? ` <em>(${esc(it.special_instructions)})</em>` : ''}</li>`).join('')}</ul>
+    ${button('Open rider dashboard', SITE_URL ? `${SITE_URL}/rider.html?delivery=${deliveryId}` : '')}`,
+  });
+};
+
 const adminNewOrderAlert = (order, itemCount) => baseLayout({
   title: `New Order — #${order.order_number}`,
   accent: COLOR_ACCENT,
@@ -305,6 +330,7 @@ module.exports = {
   reservationReminder,
   bookingStatusUpdate,
   contactAcknowledgement,
+  riderAssignment,
   adminNewOrderAlert,
   adminNewBookingAlert,
   adminNewContactAlert,

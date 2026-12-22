@@ -5,10 +5,11 @@ const { userAllows } = require('./notificationPrefs');
 // function (rather than scattering .insert() calls across controllers)
 // means every notification type in the spec goes through the same shape
 // and is easy to extend (e.g. push notifications later).
-async function notify({ userId, type, title, message, metadata = null }) {
+async function notify({ userId, type, title, message, metadata = null, required = false }) {
   if (!userId) return null; // guest orders/bookings have no account to notify
-  // Security notices always go through, whatever the customer's preferences.
-  if (type !== 'security' && !(await userAllows(userId, 'push'))) return null;
+  // Security notices, and `required` ones a rider or staff member needs to do
+  // their job, always go through whatever their preferences.
+  if (type !== 'security' && !required && !(await userAllows(userId, 'push'))) return null;
   const { data, error } = await supabaseAdmin
     .from('notifications')
     .insert({ user_id: userId, type, title, message, metadata })

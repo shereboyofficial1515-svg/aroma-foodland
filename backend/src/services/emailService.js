@@ -11,8 +11,9 @@ const client = env.resend.enabled ? new Resend(env.resend.apiKey) : null;
 //  - templates stay in one place (see ./emailTemplates.js)
 //  - pass `userId` when emailing a customer about their own activity, and it is
 //    skipped if they switched email notifications off. Leave it out for alerts
-//    to the restaurant and replies to the contact form.
-async function sendEmail({ to, subject, html, userId = null }) {
+//    to the restaurant, riders' work emails and replies to the contact form.
+//  - pass `idempotencyKey` when a retry must not send the same email twice
+async function sendEmail({ to, subject, html, userId = null, idempotencyKey = null }) {
   if (!client) {
     // eslint-disable-next-line no-console
     console.warn(`[email] RESEND_API_KEY not configured — skipping email "${subject}" to ${to}`);
@@ -27,7 +28,7 @@ async function sendEmail({ to, subject, html, userId = null }) {
       to,
       subject,
       html,
-    });
+    }, idempotencyKey ? { idempotencyKey } : undefined);
     if (error) {
       // eslint-disable-next-line no-console
       console.error('[email] Resend error:', error);

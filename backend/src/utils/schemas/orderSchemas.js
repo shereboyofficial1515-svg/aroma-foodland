@@ -18,6 +18,8 @@ const checkoutSchema = z.object({
   customer_email: z.string().trim().email(),
   address_id: z.string().uuid().optional().nullable(),
   delivery_address_text: z.string().trim().max(300).optional().nullable(),
+  // Set only when the customer pinned their own position at checkout.
+  delivery_pin: z.object({ latitude: z.number().min(-90).max(90), longitude: z.number().min(-180).max(180) }).optional().nullable(),
   special_instructions: z.string().trim().max(500).optional().nullable(),
   idempotency_key: z.string().trim().min(8).max(100),
 }).refine((data) => data.order_type !== 'delivery' || data.address_id || data.delivery_address_text, {

@@ -5,6 +5,9 @@ const { assertRequiredEnv, env } = require('./config/env');
 assertRequiredEnv();
 
 const app = require('./app');
+const { startEmailRetries } = require('./services/deliveryService');
+
+startEmailRetries();
 
 app.listen(env.port, () => {
   // eslint-disable-next-line no-console

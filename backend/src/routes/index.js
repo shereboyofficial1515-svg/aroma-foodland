@@ -1,6 +1,10 @@
 const express = require('express');
 const router = express.Router();
 
+const { protect } = require('../middleware/auth');
+const { liveLimiter } = require('../middleware/security');
+const { subscribe } = require('../services/realtime');
+
 // ---------------------------------------------------------------------------
 // Each feature area gets its own router file, mounted here as it's built.
 // This is the single place that wires the whole API together, so app.js
@@ -28,7 +32,13 @@ router.use('/users', require('./users'));
 router.use('/settings', require('./settings'));
 router.use('/promotions', require('./promotions'));
 router.use('/admin', require('./admin'));
+router.use('/riders', require('./riders'));
+router.use('/rider', require('./rider'));
+router.use('/deliveries', require('./deliveries'));
 router.use('/addresses', require('./addresses'));
+
+// Live updates for whoever is signed in; see services/realtime.js.
+router.get('/stream', liveLimiter, protect, subscribe);
 
 router.get('/', (req, res) => {
   res.json({ success: true, message: 'Aroma FoodLand API v1' });
