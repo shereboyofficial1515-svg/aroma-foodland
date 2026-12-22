@@ -1,5 +1,5 @@
 document.addEventListener('DOMContentLoaded', () => {
-  const { mealCardHtml, bindAddToCartDelegation, formatNaira } = window.AromaRender;
+  const { escapeHtml, mealCardHtml, bindAddToCartDelegation, formatNaira } = window.AromaRender;
   const { emptyState, friendlyError } = window.AromaUI;
   const input = document.getElementById('search-input');
   const resultsEl = document.getElementById('search-results');
@@ -18,13 +18,13 @@ document.addEventListener('DOMContentLoaded', () => {
 
       let html = '';
       if (data.meals.length) {
-        html += `<h3 style="margin-bottom:var(--space-3);">Meals</h3><div class="grid grid-3" style="margin-bottom:var(--space-6);">${data.meals.map((m) => mealCardHtml({ ...m, availability: m.availability !== false })).join('')}</div>`;
+        html += `<h3 style="margin-bottom:var(--space-3);">Meals</h3><div class="meal-grid" style="margin-bottom:var(--space-8);">${data.meals.map((m) => mealCardHtml({ ...m, availability: m.availability !== false })).join('')}</div>`;
       }
       if (data.categories.length) {
         html += `<h3 style="margin-bottom:var(--space-3);">Categories</h3><div class="flex gap-2" style="margin-bottom:var(--space-6); flex-wrap:wrap;">${data.categories.map((c) => `<a class="category-chip" href="menu.html?category=${c.slug}">${c.name}</a>`).join('')}</div>`;
       }
       if (data.services.length) {
-        html += `<h3 style="margin-bottom:var(--space-3);">Services</h3><div class="grid grid-2" style="margin-bottom:var(--space-6);">${data.services.map((s) => `<div class="feature-tile"><div><h4>${s.name}</h4><p>${s.description}</p></div></div>`).join('')}</div>`;
+        html += `<h3 style="margin-bottom:var(--space-3);">Services</h3><div class="grid grid-2" style="margin-bottom:var(--space-6);">${data.services.map((s) => `<div class="feature-tile"><div><h4>${escapeHtml(s.name)}</h4><p>${escapeHtml(s.description)}</p></div></div>`).join('')}</div>`;
       }
       if (data.faqs.length) {
         html += `<h3 style="margin-bottom:var(--space-3);">Frequently asked</h3>${data.faqs.map((f) => `<div style="padding:var(--space-3) 0; border-bottom:1px solid var(--border-color);"><strong>${f.question}</strong><p style="margin-top:4px;">${f.answer}</p></div>`).join('')}`;

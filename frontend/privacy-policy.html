@@ -6,23 +6,23 @@
   <link rel="icon" type="image/svg+xml" href="assets/logo.svg" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Privacy Policy — Aroma FoodLand</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link
-    href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap"
-    rel="stylesheet" />
+  <meta name="theme-color" content="#F4510B" />
+  <link rel="preload" href="assets/fonts/raleway-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="css/tokens.css" />
   <link rel="stylesheet" href="css/base.css" />
   <link rel="stylesheet" href="css/components.css" />
+  <link rel="stylesheet" href="css/pages.css" />
 </head>
 
 <body>
+  <a href="#main" class="skip-link">Skip to content</a>
   <div id="app-header"></div>
   <main id="main">
     <section class="section">
       <div class="container" style="max-width:720px;">
         <h1>Privacy Policy</h1>
         <p class="text-muted" style="font-size:var(--fs-sm);">Last updated: 2026</p>
-        <div style="margin-top:var(--space-6);">
+        <div class="prose">
           <h3>Information we collect</h3>
           <p>When you create an account, place an order, make a reservation, or book catering/hotel services, we collect
             your name, phone number, email address, and delivery/event details necessary to fulfil your request.</p>
@@ -56,6 +56,7 @@
   <script src="js/auth.js"></script>
   <script src="js/cart.js"></script>
   <script src="js/render.js"></script>
+  <script src="js/motion.js"></script>
   <script src="js/layout.js"></script>
 </body>
 

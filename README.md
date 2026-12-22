@@ -20,7 +20,8 @@ See `PROGRESS.md` for a phase-by-phase log of what was built.
 ```
 aroma-foodland/
 ├── frontend/          # Static HTML/CSS/JS site (28+ pages)
-│   ├── css/             # tokens.css, base.css, components.css
+│   ├── css/             # tokens, base, components + home.css, pages.css
+│   ├── assets/images/   # illustrative photos (attribution: CREDITS.md, credits.html)
 │   ├── js/               # api.js, auth.js, cart.js, ui.js, render.js, layout.js, icons.js
 │   │   ├── pages/         # one script per public page
 │   │   └── admin/         # admin dashboard shell + one module per section
@@ -169,6 +170,13 @@ npx serve .
 Make sure `FRONTEND_URL` in the backend's `.env` matches wherever you're serving the frontend from (CORS is locked to this single origin).
 
 ---
+
+**Design notes**
+- Colours, fonts and spacing live in `css/tokens.css`. Fonts are self-hosted in `assets/fonts/`.
+- `js/motion.js` drives scroll reveals (`.reveal`) and parallax (`data-parallax`), and switches off for visitors who prefer reduced motion.
+- Add your social links in `js/brand.js`; blank ones are hidden in the footer.
+- Newsletter sign-ups are sent through the existing `/contact` endpoint and appear in **Admin → Messages** with the subject "Newsletter subscription".
+
 
 ## 10. CORS and production domains
 

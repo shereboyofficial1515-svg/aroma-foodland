@@ -7,24 +7,31 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Reviews — Aroma FoodLand</title>
   <meta name="description" content="Read what our guests say about Aroma FoodLand, Sapele." />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link
-    href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap"
-    rel="stylesheet" />
+  <meta name="theme-color" content="#F4510B" />
+  <link rel="preload" href="assets/fonts/raleway-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="css/tokens.css" />
   <link rel="stylesheet" href="css/base.css" />
   <link rel="stylesheet" href="css/components.css" />
+  <link rel="stylesheet" href="css/pages.css" />
 </head>
 
 <body>
+  <a href="#main" class="skip-link">Skip to content</a>
   <div id="app-header"></div>
   <main id="main">
+    <section class="page-hero">
+      <svg class="page-hero-lines" viewBox="0 0 600 400" aria-hidden="true" focusable="false"><g fill="none" stroke="#fff" stroke-width="1.5"><path d="M-20 210C90 60 250 250 330-20" /><path d="M-20 250C110 100 290 270 370-20" /><path d="M-20 290C130 140 330 290 410-20" /></g></svg>
+      <div class="container">
+        <h1>Guest reviews</h1>
+        <p class="lede">Honest words from people who have ordered with us.</p>
+      </div>
+      <div class="ingredient is-a" data-parallax="0.1" data-pointer="14" style="--rot:-14deg;" aria-hidden="true"><img src="assets/images/onion-slice.webp" alt="" width="299" height="239" /></div>
+      <img class="page-hero-plate" src="assets/images/plate-swallow.webp" alt="" width="900" height="900" />
+      <div class="ingredient is-b" data-parallax="-0.1" data-pointer="14" style="--rot:12deg;" aria-hidden="true"><img src="assets/images/tomato.webp" alt="" width="360" height="410" /></div>
+    </section>
+
     <section class="section">
       <div class="container">
-        <div class="section-head">
-          <h1>Customer Reviews</h1>
-          <p class="lede">What our guests say about Aroma FoodLand.</p>
-        </div>
         <div id="review-form-mount"></div>
         <div class="grid grid-3" id="reviews-grid" style="margin-top:var(--space-6);"></div>
         <div class="flex-center" id="reviews-load-more" style="margin-top:var(--space-6);"></div>
@@ -41,6 +48,7 @@
   <script src="js/auth.js"></script>
   <script src="js/cart.js"></script>
   <script src="js/render.js"></script>
+  <script src="js/motion.js"></script>
   <script src="js/layout.js"></script>
   <script src="js/pages/reviews.js"></script>
 </body>

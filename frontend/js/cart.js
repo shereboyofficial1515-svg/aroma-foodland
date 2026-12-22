@@ -4,19 +4,26 @@
 
 const AromaCart = (() => {
   async function refreshBadge() {
-    const badge = document.querySelector('[data-cart-count]');
-    if (!badge) return;
-    if (!window.AromaAuth.user) {
-      badge.hidden = true;
-      return;
-    }
+    // Two badges exist: desktop header and mobile tab bar.
+    const badges = document.querySelectorAll('[data-cart-count]');
+    if (!badges.length) return;
+    const show = (count) => badges.forEach((badge) => {
+      const text = count > 99 ? '99+' : String(count);
+      const changed = count > 0 && badge.textContent !== text;
+      badge.textContent = text;
+      badge.hidden = count === 0;
+      if (changed) {
+        badge.classList.remove('is-bumped');
+        void badge.offsetWidth; // restart the animation
+        badge.classList.add('is-bumped');
+      }
+    });
+    if (!window.AromaAuth.user) { show(0); return; }
     try {
       const { cart } = await window.AromaApi.get('/cart');
-      const count = cart.reduce((sum, item) => sum + item.quantity, 0);
-      badge.textContent = count > 99 ? '99+' : String(count);
-      badge.hidden = count === 0;
+      show(cart.reduce((sum, item) => sum + item.quantity, 0));
     } catch {
-      badge.hidden = true;
+      show(0);
     }
   }
 

@@ -1,54 +1,62 @@
 /* ============================================================================
    AROMA FOODLAND — DESIGN TOKENS
-   Palette: warm paprika (jollof/pepper), deep palm green, turmeric gold,
-   on a warm cream ground. Inspired by the ingredients, not a generic
-   restaurant template.
+   Identity: bold orange on clean white, near-black type, food photography.
+   Every colour, size and duration used across the site comes from here.
    ============================================================================ */
+
+/* Self-hosted variable fonts (SIL OFL). Two subsets each, because the naira
+   sign (₦) lives in latin-ext and must not fall back to another typeface. */
+@font-face { font-family: 'Raleway'; font-style: normal; font-weight: 100 900; font-display: swap; src: url('../assets/fonts/raleway-latin-ext-wght-normal.woff2') format('woff2'); unicode-range: U+0100-02BA, U+1E00-1E9F, U+20A0-20AB, U+20AD-20C0; }
+@font-face { font-family: 'Raleway'; font-style: normal; font-weight: 100 900; font-display: swap; src: url('../assets/fonts/raleway-latin-wght-normal.woff2') format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215; }
+@font-face { font-family: 'Raleway'; font-style: italic; font-weight: 100 900; font-display: swap; src: url('../assets/fonts/raleway-latin-wght-italic.woff2') format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+2000-206F, U+20AC, U+2122, U+2212; }
+@font-face { font-family: 'Plus Jakarta Sans'; font-style: normal; font-weight: 200 800; font-display: swap; src: url('../assets/fonts/plus-jakarta-sans-latin-ext-wght-normal.woff2') format('woff2'); unicode-range: U+0100-02BA, U+1E00-1E9F, U+20A0-20AB, U+20AD-20C0; }
+@font-face { font-family: 'Plus Jakarta Sans'; font-style: normal; font-weight: 200 800; font-display: swap; src: url('../assets/fonts/plus-jakarta-sans-latin-wght-normal.woff2') format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215; }
 
 :root {
   /* --- Brand color --- */
-  --primary-color: #B8452F;      /* paprika / jollof red — CTAs, brand marks */
-  --primary-dark: #93341F;
-  --primary-tint: #F3DED8;
-  --secondary-color: #1F3D2B;    /* deep palm green — nav, footer, contrast text */
-  --secondary-tint: #E4EAE3;
-  --accent-color: #D69A3C;       /* turmeric gold — highlights, ratings, badges */
-  --accent-tint: #F6E7CB;
+  --primary-color: #F4510B;      /* surfaces, buttons, large type */
+  --primary-bright: #FF6B1A;     /* gradients, hover glow */
+  --primary-dark: #C23C04;       /* small orange text on white (AA contrast) */
+  --primary-tint: #FFEDE3;
+  --secondary-color: #171717;    /* footer, admin sidebar, toasts */
+  --secondary-tint: #EFEFEC;
+  --accent-color: #FFB020;       /* rating stars */
+  --accent-tint: #FFE6D8;
 
-  --background-color: #FBF6EF;   /* warm cream page ground */
+  --background-color: #FFFFFF;
   --surface-color: #FFFFFF;
-  --surface-alt: #F3ECE1;        /* subtle warm panel, e.g. footer/menu dividers */
+  --surface-alt: #F7F7F5;
 
-  --text-primary: #221A14;       /* warm near-black, not pure black */
-  --text-secondary: #6E6154;
-  --text-muted: #9C8F80;
-  --text-on-dark: #F6F1E8;
+  --text-primary: #171717;
+  --text-secondary: #5C5C5C;
+  --text-muted: #6F6F6F;         /* the brief's #777 nudged darker to pass AA */
+  --text-on-dark: #FFFFFF;
 
-  --border-color: #E6DCCC;
-  --border-color-strong: #D3C4AC;
+  --border-color: #EBEBE7;
+  --border-color-strong: #D5D5CF;
 
-  --success-color: #2F6B3E;
-  --warning-color: #B8752F;
-  --error-color: #B0332A;
+  --success-color: #1E7B45;
+  --warning-color: #96530A;
+  --error-color: #C22525;
   --info-color: #2F6480;
 
   /* --- Typography --- */
-  --font-display: 'Fraunces', Georgia, 'Times New Roman', serif;
-  --font-body: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-display: 'Raleway', 'Segoe UI', system-ui, sans-serif;
+  --font-body: 'Plus Jakarta Sans', 'Segoe UI', system-ui, sans-serif;
 
-  --fs-xs: 0.75rem;
-  --fs-sm: 0.875rem;
+  --fs-xs: 0.78rem;
+  --fs-sm: 0.9rem;
   --fs-base: 1rem;
   --fs-md: 1.125rem;
   --fs-lg: 1.375rem;
   --fs-xl: 1.75rem;
-  --fs-2xl: 2.25rem;
-  --fs-3xl: 3rem;
-  --fs-4xl: 3.75rem;
+  --fs-2xl: clamp(1.85rem, 1.3rem + 2.2vw, 2.85rem);
+  --fs-3xl: clamp(2.2rem, 1.5rem + 3vw, 3.5rem);
+  --fs-4xl: clamp(2.65rem, 1.35rem + 4.9vw, 5rem);
 
-  --lh-tight: 1.15;
-  --lh-snug: 1.35;
-  --lh-normal: 1.6;
+  --lh-tight: 1.08;
+  --lh-snug: 1.45;
+  --lh-normal: 1.65;
 
   /* --- Spacing scale --- */
   --space-1: 0.25rem;
@@ -60,33 +68,42 @@
   --space-8: 3rem;
   --space-10: 4rem;
   --space-12: 6rem;
+  --section-space: clamp(3.5rem, 2rem + 6vw, 7rem);
 
   /* --- Shape & elevation --- */
-  --radius-sm: 6px;
-  --radius-md: 12px;
-  --radius-lg: 20px;
+  --radius-sm: 12px;
+  --radius-md: 20px;
+  --radius-lg: 32px;
+  --radius-xl: clamp(36px, 6vw, 88px);
   --radius-pill: 999px;
 
-  --shadow-sm: 0 1px 2px rgba(34, 26, 20, 0.06);
-  --shadow-md: 0 6px 20px rgba(34, 26, 20, 0.08);
-  --shadow-lg: 0 16px 40px rgba(34, 26, 20, 0.14);
+  --shadow-sm: 0 2px 8px rgba(23, 23, 23, 0.06);
+  --shadow-md: 0 14px 34px rgba(23, 23, 23, 0.10);
+  --shadow-lg: 0 26px 60px rgba(23, 23, 23, 0.18);
+  --shadow-orange: 0 12px 26px rgba(244, 81, 11, 0.30);
 
-  --container-max: 1200px;
-  --header-height: 76px;
+  --container-max: 1240px;
+  --header-height: 80px;
+  --tabbar-height: 0px;
 
   /* --- Motion --- */
   --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
-  --duration-fast: 150ms;
-  --duration-base: 250ms;
-  --duration-slow: 450ms;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --duration-fast: 180ms;
+  --duration-base: 300ms;
+  --duration-slow: 800ms;
 
   /* --- Stacking order — low to high. Fixed/sticky elements should only
      ever reference one of these, never a raw number, so the hierarchy
      stays a single source of truth. --- */
   --z-header: 100;
-  --z-floating: 900;   /* AI assistant launcher + panel */
+  --z-floating: 900;   /* AI assistant launcher + panel, mobile tab bar */
   --z-nav-overlay: 950; /* full-screen mobile navigation drawer */
   --z-overlay: 1000;   /* modal backdrops, toasts — always win */
+}
+
+@media (max-width: 860px) {
+  :root { --header-height: 68px; --tabbar-height: 64px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

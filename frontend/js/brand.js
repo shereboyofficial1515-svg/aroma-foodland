@@ -17,6 +17,13 @@ const AROMA_BRAND = {
     logoUrl: 'assets/logo.svg',
     faviconUrl: 'assets/logo.svg',
     markInitials: 'AF',
+    // Paste full profile URLs here. A blank entry hides that icon in the
+    // footer, so visitors never land on a dead link.
+    social: {
+        facebook: '',
+        instagram: '',
+        twitter: '',
+    },
 };
 
 // Renders the logo mark as an <img>, wired with an onerror fallback to the

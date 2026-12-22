@@ -8,34 +8,40 @@
   <title>Contact Us — Aroma FoodLand</title>
   <meta name="description"
     content="Get in touch with Aroma FoodLand, Sapele, Delta State. Call, message, or visit us." />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link
-    href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap"
-    rel="stylesheet" />
+  <meta name="theme-color" content="#F4510B" />
+  <link rel="preload" href="assets/fonts/raleway-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="css/tokens.css" />
   <link rel="stylesheet" href="css/base.css" />
   <link rel="stylesheet" href="css/components.css" />
+  <link rel="stylesheet" href="css/pages.css" />
 </head>
 
 <body>
+  <a href="#main" class="skip-link">Skip to content</a>
   <div id="app-header"></div>
   <main id="main">
-    <section class="section">
-      <div class="container grid grid-2" style="align-items:flex-start;">
-        <div>
-          <h1>Get in Touch</h1>
-          <p class="lede" style="margin:12px 0 var(--space-6);">Questions about an order, reservation, or event? Send us
-            a message and we'll respond shortly.</p>
+    <section class="page-hero">
+      <svg class="page-hero-lines" viewBox="0 0 600 400" aria-hidden="true" focusable="false"><g fill="none" stroke="#fff" stroke-width="1.5"><path d="M-20 210C90 60 250 250 330-20" /><path d="M-20 250C110 100 290 270 370-20" /><path d="M-20 290C130 140 330 290 410-20" /></g></svg>
+      <div class="container">
+        <h1>Get in touch</h1>
+        <p class="lede">Questions about an order, reservation or event? Send us a message and we’ll respond shortly.</p>
+      </div>
+      <div class="ingredient is-a" data-parallax="0.1" data-pointer="14" style="--rot:-14deg;" aria-hidden="true"><img src="assets/images/tomato.webp" alt="" width="360" height="410" /></div>
+      <img class="page-hero-plate" src="assets/images/plate-soup.webp" alt="" width="900" height="900" />
+      <div class="ingredient is-b" data-parallax="-0.1" data-pointer="14" style="--rot:12deg;" aria-hidden="true"><img src="assets/images/chili.webp" alt="" width="420" height="361" /></div>
+    </section>
 
-          <div class="flex gap-3" style="margin-bottom:var(--space-4);"><span style="color:var(--primary-color)"><i
-                data-icon="mapPin"></i></span><span>74 Okpe Road, beside Foodland, Sapele, Delta State, Nigeria</span>
-          </div>
-          <div class="flex gap-3" style="margin-bottom:var(--space-4);"><span style="color:var(--primary-color)"><i
-                data-icon="phone"></i></span><a href="tel:+2348103980362">+234 810 398 0362</a></div>
-          <div class="flex gap-3" style="margin-bottom:var(--space-4);"><span style="color:var(--primary-color)"><i
-                data-icon="clock"></i></span><span>7:00 AM – 9:30 PM, daily</span></div>
-
-          <form id="contact-form" novalidate style="margin-top:var(--space-6);">
+    <section class="section has-sheet">
+      <div class="container contact-grid">
+        <div class="contact-cards">
+          <div class="reveal"><span class="service-icon"><i data-icon="mapPin"></i></span><span><strong>Find us</strong>74 Okpe Road, beside Foodland, Sapele, Delta State, Nigeria</span></div>
+          <div class="reveal"><span class="service-icon"><i data-icon="phone"></i></span><span><strong>Call us</strong><a href="tel:+2348103980362">+234 810 398 0362</a></span></div>
+          <div class="reveal"><span class="service-icon"><i data-icon="clock"></i></span><span><strong>Open daily</strong>7:00 AM – 9:30 PM</span></div>
+          <a class="btn btn-secondary btn-lg" href="https://www.google.com/maps/search/?api=1&amp;query=74+Okpe+Road+Sapele+Delta+State+Nigeria" target="_blank" rel="noopener">Get directions</a>
+        </div>
+        <div class="sheet" style="width:100%;">
+          <h2 style="font-size:var(--fs-xl); margin-bottom:var(--space-5);">Send a message</h2>
+          <form id="contact-form" novalidate>
             <div class="field"><label for="name">Full name</label><input type="text" id="name" required /></div>
             <div class="grid grid-2">
               <div class="field"><label for="email">Email</label><input type="email" id="email" required /></div>
@@ -46,10 +52,6 @@
                 maxlength="2000"></textarea></div>
             <button type="submit" class="btn btn-primary btn-lg" id="contact-submit">Send Message</button>
           </form>
-        </div>
-        <div class="hero-media" style="aspect-ratio:4/3;">
-          <div class="img-placeholder" data-placeholder="restaurant-exterior"><i data-icon="mapPin"
-              data-size="32"></i><span>Aroma FoodLand, Sapele</span></div>
         </div>
       </div>
     </section>
@@ -64,6 +66,7 @@
   <script src="js/auth.js"></script>
   <script src="js/cart.js"></script>
   <script src="js/render.js"></script>
+  <script src="js/motion.js"></script>
   <script src="js/layout.js"></script>
   <script src="js/pages/contact.js"></script>
 </body>

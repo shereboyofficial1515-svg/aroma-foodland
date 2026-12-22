@@ -6,22 +6,22 @@
   <link rel="icon" type="image/svg+xml" href="assets/logo.svg" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Search — Aroma FoodLand</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link
-    href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap"
-    rel="stylesheet" />
+  <meta name="theme-color" content="#F4510B" />
+  <link rel="preload" href="assets/fonts/raleway-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="css/tokens.css" />
   <link rel="stylesheet" href="css/base.css" />
   <link rel="stylesheet" href="css/components.css" />
+  <link rel="stylesheet" href="css/pages.css" />
 </head>
 
 <body>
+  <a href="#main" class="skip-link">Skip to content</a>
   <div id="app-header"></div>
   <main id="main">
     <section class="section">
-      <div class="container" style="max-width:720px;">
+      <div class="container" style="max-width:980px;">
         <h1>Search</h1>
-        <div class="input-group" style="margin:var(--space-5) 0;">
+        <div class="input-group" style="border-radius:var(--radius-pill); margin:var(--space-5) 0;">
           <span class="prefix"><i data-icon="search" data-size="18"></i></span>
           <input type="search" id="search-input" placeholder="Search meals, services, questions…" autofocus />
         </div>
@@ -39,6 +39,7 @@
   <script src="js/auth.js"></script>
   <script src="js/cart.js"></script>
   <script src="js/render.js"></script>
+  <script src="js/motion.js"></script>
   <script src="js/layout.js"></script>
   <script src="js/pages/search.js"></script>
 </body>

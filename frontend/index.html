@@ -14,15 +14,14 @@
   <meta property="og:description"
     content="Restaurant, bar & lounge, hotel, catering and events in Sapele, Delta State, Nigeria." />
   <meta property="og:type" content="restaurant.restaurant" />
-
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link
-    href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap"
-    rel="stylesheet" />
+  <meta name="theme-color" content="#F4510B" />
+  <link rel="preload" href="assets/fonts/raleway-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
 
   <link rel="stylesheet" href="css/tokens.css" />
   <link rel="stylesheet" href="css/base.css" />
   <link rel="stylesheet" href="css/components.css" />
+  <link rel="stylesheet" href="css/pages.css" />
+  <link rel="stylesheet" href="css/home.css" />
 
   <script type="application/ld+json">
   {
@@ -44,119 +43,174 @@
 </head>
 
 <body>
-  <a href="#main" class="visually-hidden">Skip to content</a>
+  <a href="#main" class="skip-link">Skip to content</a>
   <div id="app-header"></div>
 
   <main id="main">
-    <!-- Hero -->
-    <section class="hero">
-      <div class="container">
-        <div class="hero-copy">
-          <span class="kicker">Sapele, Delta State</span>
-          <h1>Nigerian flavor, cooked with care, served with pride.</h1>
-          <p class="lede">From smoky jollof to fresh grilled fish, Aroma FoodLand brings you a full restaurant, bar
-            &amp; lounge, hotel stays, and catering for every occasion — right here in Sapele.</p>
+    <!-- Hero: plate carousel straddling white and an orange sweep -->
+    <section class="home-hero" id="hero">
+      <div class="hero-sweep" aria-hidden="true">
+        <svg viewBox="0 0 800 900" preserveAspectRatio="none" focusable="false"><path d="M170 0H800V900H40C190 760 20 610 90 420 140 280 260 190 170 0Z" /></svg>
+      </div>
+      <div class="container home-hero-grid">
+        <div class="home-hero-copy">
+          <p class="hero-place">Aroma FoodLand, Sapele</p>
+          <h1><span class="line"><span>Good food.</span></span><span class="line"><span>Big aroma.</span></span><span class="line"><span><em>All day.</em></span></span></h1>
+          <p class="lede">Nigerian favourites and intercontinental plates, cooked fresh and served with pride. Order
+            for delivery or pickup, or come and eat with us.</p>
           <div class="hero-actions">
-            <a href="menu.html" class="btn btn-primary btn-lg">Order Food</a>
+            <a href="menu.html" class="btn btn-primary btn-lg">Explore Our Menu <i data-icon="arrowRight" data-size="18" class="icon-nudge"></i></a>
             <a href="reservations.html" class="btn btn-outline btn-lg">Reserve a Table</a>
-            <a href="menu.html" class="btn btn-ghost btn-lg">View Menu</a>
+          </div>
+        </div>
+
+        <div class="hero-stage" role="group" aria-roledescription="carousel" aria-label="Dishes in our style of cooking">
+          <div class="ingredient hero-onion" data-parallax="0.10" data-pointer="10" style="--rot:-18deg;"><img src="assets/images/onion-slice.webp" alt="" width="299" height="239" /></div>
+          <div class="ingredient hero-onion-2" data-parallax="0.16" data-pointer="14" style="--rot:24deg; --delay:-2s;"><img src="assets/images/onion-slice.webp" alt="" width="299" height="239" /></div>
+          <div class="ingredient hero-tomato" data-parallax="-0.08" data-pointer="16" style="--rot:12deg; --delay:-3s;"><img src="assets/images/tomato-slice.webp" alt="" width="340" height="289" /></div>
+          <div class="hero-plates" id="hero-plates">
+            <img class="hero-plate is-active" src="assets/images/plate-rice.webp" alt="Spiced rice with glazed chicken and fried plantain" width="900" height="900" fetchpriority="high" />
+            <img class="hero-plate" src="assets/images/plate-swallow.webp" alt="Pounded yam with dark green vegetable soup" width="900" height="900" loading="lazy" aria-hidden="true" />
+            <img class="hero-plate" src="assets/images/plate-soup.webp" alt="Rich, peppery tomato soup with goat meat" width="900" height="900" loading="lazy" aria-hidden="true" />
+          </div>
+          <div class="ingredient hero-chili" data-parallax="0.14" data-pointer="24" style="--rot:-24deg; --delay:-1s;"><img src="assets/images/chili.webp" alt="" width="420" height="361" /></div>
+          <div class="ingredient hero-cherry" data-parallax="-0.12" data-pointer="20" style="--rot:-8deg; --delay:-4s;"><img src="assets/images/cherry-tomatoes.webp" alt="" width="420" height="452" /></div>
+          <div class="hero-controls">
+            <button type="button" class="round-btn" data-hero-prev aria-label="Previous dish"><i data-icon="chevronLeft"></i></button>
+            <button type="button" class="round-btn" data-hero-pause aria-label="Pause slideshow"><i data-icon="pause" data-size="18"></i></button>
+            <button type="button" class="round-btn" data-hero-next aria-label="Next dish"><i data-icon="chevronRight"></i></button>
+          </div>
+        </div>
+      </div>
+      <div class="container">
+        <ul class="hero-facts">
+          <li><i data-icon="clock"></i><span><strong>Open every day</strong>7:00 AM – 9:30 PM</span></li>
+          <li><i data-icon="truck"></i><span><strong>Your way</strong>Delivery, pickup or dine-in</span></li>
+          <li><i data-icon="mapPin"></i><span><strong>74 Okpe Road</strong>Beside Foodland, Sapele</span></li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- Explore the menu -->
+    <section class="section home-menu" id="menu">
+      <div class="ingredient edge-tomato" data-parallax="0.12" style="--rot:20deg;" aria-hidden="true"><img src="assets/images/tomato-slice.webp" alt="" width="340" height="289" loading="lazy" /></div>
+      <div class="ingredient edge-onion" data-parallax="-0.10" style="--rot:-14deg; --delay:-2s;" aria-hidden="true"><img src="assets/images/onion-slice.webp" alt="" width="299" height="239" loading="lazy" /></div>
+      <div class="ingredient edge-chili" data-parallax="0.18" style="--rot:30deg; --delay:-4s;" aria-hidden="true"><img src="assets/images/chili.webp" alt="" width="420" height="361" loading="lazy" /></div>
+      <div class="container">
+        <div class="section-head is-centered reveal">
+          <h2>Explore our menu</h2>
+          <p class="lede">Pick a category, or start with the dishes our guests keep coming back for.</p>
+        </div>
+        <div class="category-scroller home-categories" id="home-categories" role="group" aria-label="Menu categories"></div>
+        <div class="meal-grid" id="popular-meals" aria-live="polite"></div>
+        <div class="home-menu-more">
+          <a href="menu.html" class="btn btn-secondary btn-lg" id="home-menu-link">View full menu <i data-icon="arrowRight" data-size="18" class="icon-nudge"></i></a>
+          <button class="btn btn-outline btn-lg" type="button" data-open-assistant><i data-icon="chat" data-size="18"></i> Help me choose</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Featured dishes (admin-flagged). Removed by home.js when there are none. -->
+    <section class="section home-featured" id="home-featured" hidden>
+      <div class="container">
+        <div class="section-head reveal">
+          <h2>Featured dishes</h2>
+          <p class="lede">Hand-picked by the kitchen.</p>
+        </div>
+        <div class="featured-row" id="featured-meals"></div>
+      </div>
+    </section>
+
+    <!-- Order online -->
+    <section class="order-promo" aria-labelledby="order-title">
+      <div class="container">
+        <div class="order-panel">
+          <svg class="order-lines" viewBox="0 0 600 400" aria-hidden="true" focusable="false"><g fill="none" stroke="#fff" stroke-width="1.5"><path d="M-20 210C90 60 250 250 330-20" /><path d="M-20 250C110 100 290 270 370-20" /><path d="M-20 290C130 140 330 290 410-20" /></g></svg>
+          <div class="order-copy reveal reveal-left">
+            <h2 id="order-title">Order from your phone. Follow it to the table.</h2>
+            <ol class="order-steps">
+              <li><strong>Fill your cart</strong><span>Real menu, real prices, updated by our kitchen.</span></li>
+              <li><strong>Pay securely</strong><span>Card, transfer and more through Paystack.</span></li>
+              <li><strong>Track every step</strong><span>Watch your order move from kitchen to you.</span></li>
+            </ol>
+            <a href="menu.html" class="btn btn-white btn-lg">Start an order <i data-icon="arrowRight" data-size="18" class="icon-nudge"></i></a>
+          </div>
+          <div class="order-visual" aria-hidden="true">
+            <img class="order-plate" src="assets/images/plate-swallow.webp" alt="" width="900" height="900" loading="lazy" />
+            <div class="phone reveal reveal-zoom">
+              <div class="phone-screen">
+                <div class="phone-top"><img src="assets/logo.svg" alt="" width="26" height="26" /><b>Menu</b><span data-icon="cart" data-size="18"></span></div>
+                <div class="phone-list" id="phone-meals"></div>
+                <div class="phone-cta">View cart</div>
+              </div>
+            </div>
+            <div class="ingredient order-pepper" data-parallax="0.12" style="--rot:-14deg;"><img src="assets/images/bell-pepper.webp" alt="" width="360" height="333" loading="lazy" /></div>
+            <div class="ingredient order-tomato" data-parallax="-0.10" style="--rot:10deg; --delay:-3s;"><img src="assets/images/tomato.webp" alt="" width="360" height="410" loading="lazy" /></div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- Popular meals -->
+    <!-- Live promotions. Hidden when nothing is running. -->
+    <section class="section home-offers" id="home-offers" hidden>
+      <div class="container">
+        <div class="section-head flex-between reveal">
+          <h2>On offer now</h2>
+          <a href="offers.html" class="btn btn-outline">All offers</a>
+        </div>
+        <div class="offer-row" id="offers-list"></div>
+      </div>
+    </section>
+
+    <!-- About -->
+    <section class="section home-about">
+      <div class="container about-grid">
+        <div class="photo-stack">
+          <figure class="taped taped-a reveal reveal-left"><img src="assets/images/photo-fish.webp" alt="Whole fried fish with plantain, pepper sauce and salad" width="900" height="900" loading="lazy" /></figure>
+          <figure class="taped taped-b reveal reveal-right" style="--i:2"><img src="assets/images/photo-grill.webp" alt="Char-grilled beef skewers with dips" width="960" height="640" loading="lazy" /></figure>
+          <div class="ingredient about-onion" data-parallax="0.14" style="--rot:14deg;" aria-hidden="true"><img src="assets/images/onion.webp" alt="" width="320" height="381" loading="lazy" /></div>
+        </div>
+        <div class="about-copy reveal">
+          <h2>Rooted in Sapele, made with pride</h2>
+          <p class="lede">Aroma FoodLand started with a simple idea: bring together great Nigerian and intercontinental
+            food, warm hospitality, and a comfortable space for every occasion, all under one roof.</p>
+          <ul class="tick-list">
+            <li><i data-icon="check" data-size="18"></i> Meals made fresh daily with carefully sourced ingredients</li>
+            <li><i data-icon="check" data-size="18"></i> A relaxed bar &amp; lounge for unwinding after</li>
+            <li><i data-icon="check" data-size="18"></i> Hotel rooms right above the restaurant</li>
+          </ul>
+          <a href="about.html" class="btn btn-secondary btn-lg">Our story</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Catering -->
+    <section class="catering-promo" aria-labelledby="catering-title">
+      <div class="catering-photo reveal reveal-wipe"><img src="assets/images/photo-buffet.webp" alt="Large pans of West African stews being served at a buffet" width="1000" height="666" loading="lazy" /></div>
+      <div class="catering-card reveal reveal-right" style="--i:2">
+        <h2 id="catering-title">We bring the feast to you</h2>
+        <p>Weddings, birthdays, corporate events and private parties, indoors or outdoors. Tell us the date and the
+          number of guests, and our team will get back to you.</p>
+        <a href="catering.html" class="btn btn-white btn-lg">Plan your event <i data-icon="arrowRight" data-size="18" class="icon-nudge"></i></a>
+      </div>
+      <div class="ingredient catering-chili" data-parallax="0.16" style="--rot:-30deg;" aria-hidden="true"><img src="assets/images/chili.webp" alt="" width="420" height="361" loading="lazy" /></div>
+    </section>
+
+    <!-- Services (managed in Admin -> Services) -->
     <section class="section">
       <div class="container">
-        <div class="section-head flex-between">
-          <div>
-            <span class="kicker" style="color:var(--primary-color); font-weight:600; font-size:var(--fs-sm);">On the
-              menu</span>
-            <h2>Popular right now</h2>
-          </div>
-          <a href="menu.html" class="btn btn-outline">View full menu</a>
-        </div>
-        <div class="grid grid-4" id="popular-meals" aria-live="polite"></div>
-      </div>
-    </section>
-
-    <!-- Categories -->
-    <section class="section" style="padding-top:0;">
-      <div class="container">
-        <div class="section-head">
-          <h2>Browse by category</h2>
-        </div>
-        <div class="category-scroller" id="home-categories"></div>
-      </div>
-    </section>
-
-    <!-- Why choose us -->
-    <section class="section" style="background:var(--surface-alt);">
-      <div class="container">
-        <div class="section-head">
-          <h2>Why Aroma FoodLand</h2>
-        </div>
-        <div class="grid grid-3">
-          <div class="feature-tile reveal">
-            <div class="icon-wrap"><i data-icon="utensils"></i></div>
-            <div>
-              <h4>Quality meals</h4>
-              <p>Made fresh daily with carefully sourced ingredients.</p>
-            </div>
-          </div>
-          <div class="feature-tile reveal">
-            <div class="icon-wrap"><i data-icon="clock"></i></div>
-            <div>
-              <h4>Fast service</h4>
-              <p>From kitchen to table — or your door — without the wait.</p>
-            </div>
-          </div>
-          <div class="feature-tile reveal">
-            <div class="icon-wrap"><i data-icon="cart"></i></div>
-            <div>
-              <h4>Easy ordering</h4>
-              <p>Browse, order, and track — all from your phone.</p>
-            </div>
-          </div>
-          <div class="feature-tile reveal">
-            <div class="icon-wrap"><i data-icon="card"></i></div>
-            <div>
-              <h4>Secure payment</h4>
-              <p>Pay online safely with Paystack — cards, transfer and more.</p>
-            </div>
-          </div>
-          <div class="feature-tile reveal">
-            <div class="icon-wrap"><i data-icon="party"></i></div>
-            <div>
-              <h4>Catering</h4>
-              <p>We bring the feast to your wedding, party or corporate event.</p>
-            </div>
-          </div>
-          <div class="feature-tile reveal">
-            <div class="icon-wrap"><i data-icon="bed"></i></div>
-            <div>
-              <h4>Comfortable stays</h4>
-              <p>Rooms for guests visiting Sapele, right above the restaurant.</p>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Services -->
-    <section class="section">
-      <div class="container">
-        <div class="section-head">
-          <h2>Our services</h2>
+        <div class="section-head flex-between reveal">
+          <h2>More than a restaurant</h2>
+          <a href="services.html" class="btn btn-outline">All services</a>
         </div>
         <div class="grid grid-3" id="home-services"></div>
       </div>
     </section>
 
     <!-- Reviews -->
-    <section class="section" style="background:var(--surface-alt);">
+    <section class="section home-reviews">
       <div class="container">
-        <div class="section-head flex-between">
+        <div class="section-head flex-between reveal">
           <h2>What our guests say</h2>
           <a href="reviews.html" class="btn btn-outline">Read all reviews</a>
         </div>
@@ -164,10 +218,10 @@
       </div>
     </section>
 
-    <!-- Gallery preview -->
-    <section class="section">
+    <!-- Gallery preview. Hidden until real photos are uploaded. -->
+    <section class="section" id="home-gallery-section" hidden>
       <div class="container">
-        <div class="section-head flex-between">
+        <div class="section-head flex-between reveal">
           <h2>A look inside</h2>
           <a href="gallery.html" class="btn btn-outline">View gallery</a>
         </div>
@@ -175,36 +229,25 @@
       </div>
     </section>
 
-    <!-- Location -->
-    <section class="section" style="background:var(--secondary-color); color:var(--text-on-dark);">
-      <div class="container grid grid-2" style="align-items:center;">
-        <div>
-          <h2 style="color:var(--text-on-dark);">Find us in Sapele</h2>
-          <p style="color:rgba(246,241,232,0.8); margin:var(--space-3) 0 var(--space-5);">74 Okpe Road, beside Foodland,
-            Sapele, Delta State, Nigeria</p>
-          <div class="flex gap-3" style="margin-bottom:var(--space-3);"><span style="color:var(--accent-color)"
-              data-icon="clock"></span><span>7:00 AM – 9:30 PM, Monday–Sunday</span></div>
-          <div class="flex gap-3"><span style="color:var(--accent-color)" data-icon="phone"></span><a
-              href="tel:+2348103980362" style="color:var(--text-on-dark);">+234 810 398 0362</a></div>
-          <a href="contact.html" class="btn btn-primary" style="margin-top:var(--space-6);">Get directions</a>
+    <!-- Visit -->
+    <section class="visit">
+      <div class="container visit-grid">
+        <div class="visit-title reveal">
+          <span class="visit-icon"><i data-icon="home" data-size="30"></i></span>
+          <h2>Visit us today</h2>
         </div>
-        <div class="hero-media" style="aspect-ratio:16/10;">
-          <div class="img-placeholder" data-placeholder="restaurant-exterior"><i data-icon="mapPin"
-              data-size="32"></i><span>Aroma FoodLand, Sapele</span></div>
+        <div class="visit-panel reveal reveal-right">
+          <div><i data-icon="mapPin" data-size="24"></i><h3>Find us</h3><p>74 Okpe Road, beside Foodland, Sapele, Delta State</p>
+            <a class="btn btn-white" href="https://www.google.com/maps/search/?api=1&query=74+Okpe+Road+Sapele+Delta+State+Nigeria" target="_blank" rel="noopener">Get directions</a></div>
+          <div><i data-icon="clock" data-size="24"></i><h3>Opening hours</h3><p>7:00 AM – 9:30 PM, Monday to Sunday</p>
+            <a class="btn btn-white" href="reservations.html">Reserve a table</a></div>
+          <div><i data-icon="phone" data-size="24"></i><h3>Call us</h3><p>+234 810 398 0362</p>
+            <a class="btn btn-white" href="tel:+2348103980362">Call now</a></div>
         </div>
       </div>
     </section>
 
-    <!-- AI intro -->
-    <section class="section">
-      <div class="container text-center" style="max-width:560px; margin:0 auto;">
-        <h2>Not sure what to order?</h2>
-        <p class="lede" style="margin:var(--space-3) auto var(--space-5);">Ask our AI assistant — it knows today's menu,
-          prices, and can help you find something within your budget.</p>
-        <button class="btn btn-primary btn-lg" onclick="document.querySelector('[data-ai-toggle]')?.click()">Chat with
-          the assistant</button>
-      </div>
-    </section>
+    <div id="app-newsletter"></div>
   </main>
 
   <div id="app-footer"></div>
@@ -217,6 +260,7 @@
   <script src="js/auth.js"></script>
   <script src="js/cart.js"></script>
   <script src="js/render.js"></script>
+  <script src="js/motion.js"></script>
   <script src="js/layout.js"></script>
   <script src="js/pages/home.js"></script>
 </body>

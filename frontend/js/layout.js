@@ -6,12 +6,31 @@
 const NAV_LINKS = [
   { href: 'index.html', label: 'Home' },
   { href: 'menu.html', label: 'Menu' },
-  { href: 'about.html', label: 'About' },
-  { href: 'reservations.html', label: 'Reservations' },
-  { href: 'catering.html', label: 'Catering & Events' },
-  { href: 'gallery.html', label: 'Gallery' },
+  { href: 'about.html', label: 'About Us' },
+  {
+    href: 'services.html',
+    label: 'Services',
+    children: [
+      { href: 'reservations.html', label: 'Reservations', icon: 'calendar' },
+      { href: 'catering.html', label: 'Catering & Events', icon: 'party' },
+      { href: 'hotel.html', label: 'Hotel', icon: 'bed' },
+      { href: 'offers.html', label: 'Offers', icon: 'tag' },
+      { href: 'gallery.html', label: 'Gallery', icon: 'image' },
+      { href: 'reviews.html', label: 'Reviews', icon: 'star' },
+    ],
+  },
   { href: 'contact.html', label: 'Contact' },
 ];
+
+const TAB_LINKS = [
+  { href: 'index.html', label: 'Home', icon: 'home' },
+  { href: 'menu.html', label: 'Menu', icon: 'utensils' },
+  { href: 'reservations.html', label: 'Reserve', icon: 'calendar' },
+  { href: 'cart.html', label: 'Cart', icon: 'cart' },
+  { href: 'account.html', label: 'Account', icon: 'user' },
+];
+
+const CART_BADGE = '<span class="count-badge" data-cart-count hidden>0</span>';
 
 function currentPage() {
   return window.location.pathname.split('/').pop() || 'index.html';
@@ -34,29 +53,54 @@ function renderHeader() {
   if (!mount) return;
   const page = currentPage();
 
+  const current = (href) => (href === page ? 'aria-current="page"' : '');
+  const navItem = (link) => {
+    if (!link.children) return `<a class="nav-link" href="${link.href}" ${current(link.href)}>${link.label}</a>`;
+    const inSection = link.children.some((c) => c.href === page);
+    return `
+      <div class="nav-group" data-nav-group>
+        <a class="nav-link ${inSection ? 'is-section' : ''}" href="${link.href}" ${current(link.href)}>${link.label}</a>
+        <button class="nav-group-toggle" type="button" aria-expanded="false" aria-controls="nav-sub" aria-label="Show ${link.label.toLowerCase()} links">${AromaIcons.icon('chevronDown', { size: 16 })}</button>
+        <div class="nav-sub" id="nav-sub">
+          ${link.children.map((c) => `<a href="${c.href}" ${current(c.href)}>${AromaIcons.icon(c.icon, { size: 18 })} ${c.label}</a>`).join('')}
+        </div>
+      </div>`;
+  };
+
   mount.innerHTML = `
     <header class="site-header">
       <div class="container">
-        <a href="index.html" class="brand">
-          ${window.renderBrandMark({ size: 40 })}
+        <a href="index.html" class="brand" aria-label="${window.AROMA_BRAND.name} home">
+          ${window.renderBrandMark({ size: 44 })}
           <span class="brand-text">${window.AROMA_BRAND.name}</span>
         </a>
         <nav class="main-nav" id="main-nav" aria-label="Primary">
-          ${NAV_LINKS.map((l) => `<a href="${l.href}" ${l.href === page ? 'aria-current="page"' : ''}>${l.label}</a>`).join('')}
-          <hr class="rule mobile-only-link" style="width:100%; margin:var(--space-2) 0;" />
-          <a href="search.html" class="mobile-only-link">${AromaIcons.icon('search', { size: 18 })} Search</a>
-          <a href="notifications.html" class="mobile-only-link" data-require-auth>${AromaIcons.icon('bell', { size: 18 })} Notifications</a>
-          <a href="account.html" class="mobile-only-link" data-auth-slot>${AromaIcons.icon('user', { size: 18 })} <span data-auth-slot-text>Sign in</span></a>
+          ${NAV_LINKS.map(navItem).join('')}
+          <div class="mobile-only">
+            <a href="account.html" class="btn btn-primary" data-auth-slot><span data-auth-slot-text>Sign in</span></a>
+            <a href="notifications.html" class="btn btn-outline" data-require-auth>${AromaIcons.icon('bell', { size: 18 })} Notifications</a>
+          </div>
         </nav>
         <div class="header-actions">
-          <button class="icon-btn" data-desktop-only aria-label="Search" data-open="search">${AromaIcons.icon('search')}</button>
+          <form class="header-search" action="search.html" role="search">
+            ${AromaIcons.icon('search', { size: 18 })}
+            <input type="search" name="q" placeholder="Search dishes" aria-label="Search dishes" autocomplete="off" />
+          </form>
+          <a class="icon-btn" data-search-icon href="search.html" aria-label="Search">${AromaIcons.icon('search')}</a>
           <a class="icon-btn" data-desktop-only href="notifications.html" aria-label="Notifications" data-require-auth>${AromaIcons.icon('bell')}</a>
-          <a class="icon-btn" href="cart.html" aria-label="Cart">${AromaIcons.icon('cart')}<span class="count-badge" data-cart-count hidden>0</span></a>
-          <a class="icon-btn" data-desktop-only href="account.html" aria-label="Account" data-auth-icon>${AromaIcons.icon('user')}</a>
-          <button class="mobile-nav-toggle icon-btn" aria-label="Menu" aria-expanded="false" aria-controls="main-nav" data-mobile-toggle>${AromaIcons.icon('menu')}</button>
+          <a class="icon-btn" data-desktop-only href="cart.html" aria-label="Cart">${AromaIcons.icon('cart')}${CART_BADGE}</a>
+          <a class="account-pill" data-desktop-only href="account.html" data-auth-slot><span data-auth-slot-text>Sign in</span></a>
+          <button class="mobile-nav-toggle icon-btn" type="button" aria-label="Menu" aria-expanded="false" aria-controls="main-nav" data-mobile-toggle>${AromaIcons.icon('menu', { size: 24 })}</button>
         </div>
       </div>
     </header>`;
+
+  const tabBar = document.createElement('nav');
+  tabBar.className = 'tab-bar';
+  tabBar.setAttribute('aria-label', 'Quick links');
+  tabBar.innerHTML = TAB_LINKS.map((l) => `
+    <a href="${l.href}" ${current(l.href)} ${l.href === 'account.html' ? 'data-auth-icon' : ''}>${AromaIcons.icon(l.icon, { size: 22 })}${l.label}${l.href === 'cart.html' ? CART_BADGE : ''}</a>`).join('');
+  document.body.appendChild(tabBar);
 
   const header = mount.querySelector('.site-header');
   const toggle = mount.querySelector('[data-mobile-toggle]');
@@ -66,7 +110,7 @@ function renderHeader() {
     nav.classList.add('is-open');
     header.classList.add('nav-open');
     toggle.setAttribute('aria-expanded', 'true');
-    toggle.innerHTML = AromaIcons.icon('close');
+    toggle.innerHTML = AromaIcons.icon('close', { size: 24 });
     lockBodyScroll();
     // Move focus into the drawer so keyboard/AT users land on real content,
     // not a menu button that visually became a close button underneath them.
@@ -78,7 +122,7 @@ function renderHeader() {
     nav.classList.remove('is-open');
     header.classList.remove('nav-open');
     toggle.setAttribute('aria-expanded', 'false');
-    toggle.innerHTML = AromaIcons.icon('menu');
+    toggle.innerHTML = AromaIcons.icon('menu', { size: 24 });
     unlockBodyScroll();
     if (restoreFocus) toggle.focus();
   }
@@ -91,7 +135,23 @@ function renderHeader() {
     if (e.key === 'Escape' && nav.classList.contains('is-open')) closeNav({ restoreFocus: true });
   });
 
-  mount.querySelector('[data-open="search"]').addEventListener('click', () => { window.location.href = 'search.html'; });
+  // Growing past the mobile breakpoint (e.g. rotating a tablet) must not
+  // leave the page scroll-locked behind a drawer that no longer exists.
+  window.matchMedia('(min-width: 861px)').addEventListener('change', (e) => { if (e.matches) closeNav(); });
+
+  const group = mount.querySelector('[data-nav-group]');
+  const groupToggle = group.querySelector('.nav-group-toggle');
+  function setGroup(open) {
+    group.classList.toggle('is-open', open);
+    groupToggle.setAttribute('aria-expanded', String(open));
+  }
+  groupToggle.addEventListener('click', () => setGroup(!group.classList.contains('is-open')));
+  group.addEventListener('focusout', (e) => { if (!group.contains(e.relatedTarget)) setGroup(false); });
+  group.addEventListener('keydown', (e) => { if (e.key === 'Escape') { setGroup(false); groupToggle.focus(); } });
+
+  const onScroll = () => header.classList.toggle('is-scrolled', window.scrollY > 8);
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
 }
 
 function renderFooter() {
@@ -99,18 +159,17 @@ function renderFooter() {
   if (!mount) return;
   const year = new Date().getFullYear();
 
+  const social = Object.entries(window.AROMA_BRAND.social || {}).filter(([, url]) => url);
+
   mount.innerHTML = `
     <footer class="site-footer">
       <div class="container">
         <div class="footer-grid">
           <div class="footer-brand">
-            <div class="brand" style="color:var(--text-on-dark)">${window.renderBrandMark({ size: 40 })} <span class="brand-text">${window.AROMA_BRAND.name}</span></div>
+            <div class="brand">${window.renderBrandMark({ size: 44 })} <span class="brand-text">${window.AROMA_BRAND.name}</span></div>
             <p>Restaurant, bar &amp; lounge, hotel, catering and events in Sapele, Delta State.</p>
-            <div class="social-row" style="margin-top:16px;">
-              <a href="#" aria-label="Facebook">${AromaIcons.icon('facebook', { size: 16 })}</a>
-              <a href="#" aria-label="Instagram">${AromaIcons.icon('instagram', { size: 16 })}</a>
-              <a href="#" aria-label="Twitter">${AromaIcons.icon('twitter', { size: 16 })}</a>
-            </div>
+            <a href="menu.html" class="btn btn-primary" style="color:#fff;">Order now</a>
+            ${social.length ? `<div class="social-row">${social.map(([name, url]) => `<a href="${url}" target="_blank" rel="noopener" aria-label="${window.AROMA_BRAND.name} on ${name}">${AromaIcons.icon(name, { size: 18 })}</a>`).join('')}</div>` : ''}
           </div>
           <div>
             <h4>Explore</h4>
@@ -126,30 +185,82 @@ function renderFooter() {
             <h4>Company</h4>
             <ul>
               <li><a href="about.html">About Us</a></li>
+              <li><a href="services.html">Services</a></li>
               <li><a href="reviews.html">Reviews</a></li>
-              <li><a href="contact.html">Contact</a></li>
               <li><a href="offers.html">Offers</a></li>
+              <li><a href="contact.html">Contact</a></li>
             </ul>
           </div>
-          <div>
-            <h4>Contact</h4>
+          <div class="footer-contact">
+            <h4>Visit or call</h4>
             <ul>
-              <li>74 Okpe Road, beside Foodland, Sapele, Delta State</li>
-              <li><a href="tel:+2348103980362">+234 810 398 0362</a></li>
-              <li>7:00 AM – 9:30 PM, daily</li>
+              <li>${AromaIcons.icon('mapPin', { size: 18 })}<address>74 Okpe Road, beside Foodland, Sapele, Delta State</address></li>
+              <li>${AromaIcons.icon('phone', { size: 18 })}<a href="tel:+2348103980362">+234 810 398 0362</a></li>
+              <li>${AromaIcons.icon('clock', { size: 18 })}<span>7:00 AM – 9:30 PM, daily</span></li>
             </ul>
           </div>
         </div>
         <div class="footer-bottom">
           <span>© ${year} Aroma FoodLand. All rights reserved.</span>
-          <div class="flex gap-3">
+          <div class="flex gap-4">
             <a href="privacy-policy.html">Privacy Policy</a>
             <a href="terms.html">Terms</a>
             <a href="refund-policy.html">Refund Policy</a>
+            <a href="credits.html">Photo credits</a>
           </div>
         </div>
       </div>
     </footer>`;
+}
+
+// --- Newsletter band ---
+// There is no dedicated newsletter table/endpoint, so a sign-up is sent
+// through the existing contact endpoint with a recognisable subject. It
+// lands in Admin → Messages (and the restaurant's inbox) as a real record.
+function renderNewsletter() {
+  const mount = document.getElementById('app-newsletter');
+  if (!mount) return;
+  mount.innerHTML = `
+    <section class="newsletter" aria-labelledby="newsletter-title">
+      <div class="newsletter-rings" aria-hidden="true"></div>
+      <div class="container">
+        <div class="newsletter-band">
+          <img class="newsletter-dish is-left" src="assets/images/plate-soup.webp" alt="" width="900" height="900" loading="lazy" />
+          <img class="newsletter-dish is-right" src="assets/images/plate-swallow.webp" alt="" width="900" height="900" loading="lazy" />
+          <div class="newsletter-inner reveal">
+            <h2 id="newsletter-title">Get Aroma’s deals &amp; treats first</h2>
+            <p>New dishes and special offers, straight to your inbox.</p>
+            <form data-newsletter-form>
+              <div class="newsletter-form">
+                <input type="email" name="email" placeholder="Email address" aria-label="Your email address" autocomplete="email" required />
+                <button class="btn btn-primary" type="submit">Subscribe</button>
+              </div>
+              <label class="newsletter-consent"><input type="checkbox" name="consent" required /> I agree to receive emails about deals and updates</label>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>`;
+
+  const form = mount.querySelector('[data-newsletter-form]');
+  const button = form.querySelector('button');
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    window.AromaUI.withButtonLoading(button, async () => {
+      try {
+        await window.AromaApi.post('/contact', {
+          name: 'Newsletter subscriber',
+          email: form.email.value.trim(),
+          subject: 'Newsletter subscription',
+          message: 'Please add this email address to the Aroma FoodLand newsletter. The subscriber ticked the consent box on the website.',
+        });
+        window.AromaUI.toast('You’re on the list — thank you!', 'success');
+        form.reset();
+      } catch (err) {
+        window.AromaUI.toast(window.AromaUI.friendlyError(err), 'error');
+      }
+    })();
+  });
 }
 
 function applyAuthUI(user) {
@@ -167,24 +278,6 @@ function applyAuthUI(user) {
     el.style.display = staff ? '' : 'none';
   });
   window.AromaCart?.refreshBadge();
-}
-
-// --- Scroll reveal: one small, deliberate effect, not per-card noise ---
-function initScrollReveal() {
-  const targets = document.querySelectorAll('.reveal');
-  if (!targets.length || !('IntersectionObserver' in window)) {
-    targets.forEach((t) => t.classList.add('is-visible'));
-    return;
-  }
-  const observer = new IntersectionObserver((entries) => {
-    entries.forEach((entry) => {
-      if (entry.isIntersecting) {
-        entry.target.classList.add('is-visible');
-        observer.unobserve(entry.target);
-      }
-    });
-  }, { threshold: 0.15 });
-  targets.forEach((t) => observer.observe(t));
 }
 
 // --- AI chat widget ---
@@ -278,7 +371,12 @@ async function initAiWidget() {
 document.addEventListener('DOMContentLoaded', async () => {
   renderHeader();
   renderFooter();
+  renderNewsletter();
   AromaIcons.hydrateIcons();
+  // Must not wait for the auth call below: on a cold API start that can take
+  // many seconds, and revealed content would stay hidden for all of it.
+  window.AromaMotion?.initReveal();
+  window.AromaMotion?.initParallax();
 
   const aiMount = document.createElement('div');
   aiMount.id = 'app-ai-widget';
@@ -287,6 +385,4 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   document.addEventListener('aroma:auth-changed', (e) => applyAuthUI(e.detail.user));
   await window.AromaAuth.init();
-
-  initScrollReveal();
 });
