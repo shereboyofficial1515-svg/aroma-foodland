@@ -131,13 +131,19 @@ function renderHeader() {
     nav.classList.contains('is-open') ? closeNav({ restoreFocus: true }) : openNav();
   });
 
+  // On tablets the drawer is a side panel: tapping the dimmed page closes it.
+  // (composedPath, because the toggle swaps its icon and detaches the target.)
+  document.addEventListener('click', (e) => {
+    if (nav.classList.contains('is-open') && !e.composedPath().includes(header)) closeNav();
+  });
+
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && nav.classList.contains('is-open')) closeNav({ restoreFocus: true });
   });
 
   // Growing past the mobile breakpoint (e.g. rotating a tablet) must not
   // leave the page scroll-locked behind a drawer that no longer exists.
-  window.matchMedia('(min-width: 861px)').addEventListener('change', (e) => { if (e.matches) closeNav(); });
+  window.matchMedia('(min-width: 1024px)').addEventListener('change', (e) => { if (e.matches) closeNav(); });
 
   const group = mount.querySelector('[data-nav-group]');
   const groupToggle = group.querySelector('.nav-group-toggle');

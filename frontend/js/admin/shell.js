@@ -64,5 +64,16 @@ document.addEventListener('DOMContentLoaded', async () => {
     window.location.href = 'index.html';
   });
 
+  // Wide tables scroll inside their own box on small screens, so toolbars and
+  // headings stay put. Sections re-render themselves, hence the observer.
+  const wrapTables = () => document.querySelectorAll('.admin-section .admin-table').forEach((table) => {
+    if (table.parentElement.classList.contains('table-scroll')) return;
+    const box = document.createElement('div');
+    box.className = 'table-scroll';
+    table.replaceWith(box);
+    box.appendChild(table);
+  });
+  new MutationObserver(wrapTables).observe(document.querySelector('.admin-main'), { childList: true, subtree: true });
+
   activate('dashboard');
 });

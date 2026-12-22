@@ -24,7 +24,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         <div class="cart-line-media">
           ${meal?.primary_image_url ? `<img src="${meal.primary_image_url}" alt="${meal.name}" style="width:100%;height:100%;object-fit:cover;" />` : `<div class="img-placeholder"><i data-icon="utensils" data-size="20"></i></div>`}
         </div>
-        <div style="flex:1;">
+        <div class="cart-line-main">
           <div class="flex-between">
             <h4>${meal?.name || 'Meal no longer available'}</h4>
             <button class="icon-btn" aria-label="Remove item" data-remove="${item.id}">${AromaIcons.icon('trash', { size: 16 })}</button>
