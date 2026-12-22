@@ -12,16 +12,22 @@
   <link rel="stylesheet" href="css/base.css" />
   <link rel="stylesheet" href="css/components.css" />
   <link rel="stylesheet" href="css/pages.css" />
+  <link rel="stylesheet" href="css/account-area.css" />
 </head>
 
 <body>
   <a href="#main" class="skip-link">Skip to content</a>
   <div id="app-header"></div>
   <main id="main">
-    <section class="section">
+    <section class="aa">
       <div class="container">
         <h1>My Orders</h1>
-        <div id="orders-list" style="margin-top:var(--space-6);"></div>
+        <p class="aa-sub">Follow what's cooking and look back at past orders.</p>
+        <div class="order-tabs" id="order-tabs" role="group" aria-label="Filter orders by status" hidden></div>
+        <div id="orders-list" style="margin-top:var(--space-5);"></div>
+        <div class="order-more" id="orders-more" hidden>
+          <button type="button" class="btn btn-outline">Load older orders</button>
+        </div>
       </div>
     </section>
   </main>
@@ -37,6 +43,7 @@
   <script src="js/render.js"></script>
   <script src="js/motion.js"></script>
   <script src="js/layout.js"></script>
+  <script src="js/pages/order-status.js"></script>
   <script src="js/pages/orders.js"></script>
 </body>
 

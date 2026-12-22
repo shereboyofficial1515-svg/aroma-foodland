@@ -12,18 +12,24 @@
   <link rel="stylesheet" href="css/base.css" />
   <link rel="stylesheet" href="css/components.css" />
   <link rel="stylesheet" href="css/pages.css" />
+  <link rel="stylesheet" href="css/account-area.css" />
 </head>
 
 <body>
   <a href="#main" class="skip-link">Skip to content</a>
   <div id="app-header"></div>
   <main id="main">
-    <section class="section">
-      <div class="container" style="max-width:760px;">
-        <a href="orders.html" class="btn btn-ghost btn-sm" style="margin-bottom:var(--space-4);">&larr; My Orders</a>
+    <section class="aa">
+      <div class="container">
+        <a href="orders.html" class="aa-back"><i data-icon="chevronLeft" data-size="18"></i> My Orders</a>
         <div id="order-content">
-          <div class="skeleton" style="height:32px;width:50%;margin-bottom:16px;"></div>
-          <div class="skeleton" style="height:120px;"></div>
+          <div class="od" aria-hidden="true">
+            <div class="skeleton" style="height:64px;border-radius:16px;"></div>
+            <div class="skeleton" style="height:110px;border-radius:22px;"></div>
+            <div class="skeleton od-main" style="height:260px;border-radius:22px;"></div>
+            <div class="skeleton od-summary" style="height:200px;border-radius:22px;"></div>
+            <div class="skeleton od-details" style="height:200px;border-radius:22px;"></div>
+          </div>
         </div>
       </div>
     </section>
@@ -40,6 +46,7 @@
   <script src="js/render.js"></script>
   <script src="js/motion.js"></script>
   <script src="js/layout.js"></script>
+  <script src="js/pages/order-status.js"></script>
   <script src="js/pages/order-details.js"></script>
 </body>
 

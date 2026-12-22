@@ -1,16 +1,25 @@
 document.addEventListener('DOMContentLoaded', async () => {
   const { toast, friendlyError, withButtonLoading, confirmModal, emptyState } = window.AromaUI;
+  const { escapeHtml, initialsOf } = window.AromaRender;
 
   await window.AromaAuth.init();
   if (!window.AromaAuth.requireLogin()) return;
   const user = window.AromaAuth.user;
 
+  // --- Who is signed in ---
+  function showIdentity(name) {
+    document.getElementById('account-initials').textContent = initialsOf(name || user.email || '');
+    document.getElementById('account-identity').innerHTML = [name, user.email].filter(Boolean).map((t) => `<span>${escapeHtml(t)}</span>`).join('');
+  }
+  showIdentity(user.full_name);
+
   // --- Tabs ---
   document.querySelectorAll('[data-tab]').forEach((btn) => {
     btn.addEventListener('click', () => {
-      document.querySelectorAll('[data-tab]').forEach((b) => b.classList.remove('is-active'));
+      document.querySelectorAll('[data-tab]').forEach((b) => { b.classList.remove('is-active'); b.removeAttribute('aria-current'); });
       document.querySelectorAll('[data-panel]').forEach((p) => p.classList.remove('is-active'));
       btn.classList.add('is-active');
+      btn.setAttribute('aria-current', 'true');
       document.querySelector(`[data-panel="${btn.getAttribute('data-tab')}"]`).classList.add('is-active');
     });
   });
@@ -28,6 +37,7 @@ document.addEventListener('DOMContentLoaded', async () => {
           full_name: document.getElementById('full_name').value.trim(),
           phone: document.getElementById('phone').value.trim(),
         });
+        showIdentity(document.getElementById('full_name').value.trim());
         toast('Profile updated.', 'success');
       } catch (err) { toast(friendlyError(err), 'error'); }
     });
@@ -81,17 +91,18 @@ document.addEventListener('DOMContentLoaded', async () => {
   const addressBtn = document.getElementById('address-submit');
 
   async function loadAddresses() {
-    addressesList.innerHTML = `<div class="skeleton" style="height:56px;margin-bottom:8px;"></div>`;
+    addressesList.innerHTML = `<div class="skeleton" style="height:84px;border-radius:18px;"></div>`.repeat(2);
     try {
       const { addresses } = await window.AromaApi.get('/addresses');
       if (!addresses.length) { addressesList.innerHTML = emptyState({ icon: 'mapPin', title: 'No saved addresses', message: 'Add one below for faster checkout.' }); return; }
       addressesList.innerHTML = addresses.map((a) => `
-        <div class="list-row">
-          <div class="list-row-main">
-            <strong>${a.label || 'Address'} ${a.is_default ? '<span class="badge badge-accent">Default</span>' : ''}</strong>
-            <span class="text-muted" style="font-size:var(--fs-sm);">${a.street}, ${a.city}, ${a.state}${a.landmark ? ` (${a.landmark})` : ''}</span>
+        <div class="acc-address">
+          ${AromaIcons.icon('mapPin', { size: 20 })}
+          <div>
+            <strong>${escapeHtml(a.label || 'Address')}</strong> ${a.is_default ? '<span class="badge badge-accent">Default</span>' : ''}
+            <p>${escapeHtml(`${a.street}, ${a.city}, ${a.state}${a.landmark ? ` (${a.landmark})` : ''}`)}</p>
           </div>
-          <button class="icon-btn" aria-label="Delete address" data-del-addr="${a.id}">${AromaIcons.icon('trash', { size: 16 })}</button>
+          <button type="button" class="icon-btn" aria-label="Delete address: ${escapeHtml(a.label || a.street)}" data-del-addr="${a.id}">${AromaIcons.icon('trash', { size: 18 })}</button>
         </div>`).join('');
       addressesList.querySelectorAll('[data-del-addr]').forEach((btn) => {
         btn.addEventListener('click', async () => {

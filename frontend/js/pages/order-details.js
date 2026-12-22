@@ -2,70 +2,107 @@ const TIMELINE_STEPS = ['pending', 'confirmed', 'preparing', 'ready', 'completed
 const TIMELINE_LABELS = { pending: 'Placed', confirmed: 'Confirmed', preparing: 'Preparing', ready: 'Ready', completed: 'Completed' };
 
 document.addEventListener('DOMContentLoaded', async () => {
-  const { formatNaira } = window.AromaRender;
+  const { formatNaira, escapeHtml } = window.AromaRender;
   const { emptyState, friendlyError } = window.AromaUI;
+  const Status = window.AromaOrderStatus;
   const contentEl = document.getElementById('order-content');
+  const icon = (name, size = 20) => AromaIcons.icon(name, { size });
+  const problem = (title, message) => {
+    contentEl.innerHTML = `<div class="aa-card aa-empty">${emptyState({ icon: 'alertCircle', title, message: escapeHtml(message) })}</div>`;
+  };
+
+  // Return to whichever tab of My Orders the customer came from.
+  try {
+    const from = new URL(document.referrer);
+    if (from.origin === window.location.origin && from.pathname.endsWith('/orders.html')) document.querySelector('.aa-back').href = `orders.html${from.search}`;
+  } catch { /* opened directly: the plain link is right */ }
 
   await window.AromaAuth.init();
   if (!window.AromaAuth.requireLogin()) return;
 
   const id = new URLSearchParams(window.location.search).get('id');
-  if (!id) { contentEl.innerHTML = emptyState({ icon: 'alertCircle', title: 'Order not found', message: '' }); return; }
+  if (!id) { problem('Order not found', 'Open an order from My Orders to see its details.'); return; }
+
+  function progressHtml(status) {
+    if (Status.group(status) === 'cancelled') {
+      return `<div class="aa-card od-closed">${icon('alertCircle', 22)}<span>This order was ${escapeHtml(status)}.</span></div>`;
+    }
+    const onTheWay = status === 'out_for_delivery';
+    const current = TIMELINE_STEPS.indexOf(onTheWay ? 'ready' : status);
+    const label = (step) => (step === 'ready' && onTheWay ? 'On the way' : TIMELINE_LABELS[step]);
+    return `
+      <section class="aa-card" aria-label="Order progress">
+        <ol class="od-track">${TIMELINE_STEPS.map((step, i) => {
+          const done = i < current || status === 'completed';
+          return `<li class="${done ? 'is-done' : i === current ? 'is-current' : ''}" ${i === current ? 'aria-current="step"' : ''}><span class="od-dot">${i <= current ? icon('check', 17) : ''}</span><span>${label(step)}</span></li>`;
+        }).join('')}</ol>
+        <p class="od-step" aria-hidden="true"><strong>${label(TIMELINE_STEPS[current]) || ''}</strong><span>Step ${current + 1} of ${TIMELINE_STEPS.length}</span></p>
+      </section>`;
+  }
+
+  const info = (iconName, term, html) => (html ? `<div>${icon(iconName)}<dt>${term}</dt><dd>${html}</dd></div>` : '');
+  const sum = (term, value, cls = '') => `<div class="${cls}"><dt>${term}</dt><dd>${value}</dd></div>`;
 
   try {
-    const { order } = await window.AromaApi.get(`/orders/${id}`);
+    const { order } = await window.AromaApi.get(`/orders/${encodeURIComponent(id)}`);
+    const pay = Status.payment(order);
+    const items = order.order_items || [];
+    const count = items.reduce((n, it) => n + it.quantity, 0);
+    const saved = order.addresses;
+    const address = order.delivery_address_text
+      || (saved ? `${[saved.street, saved.city, saved.state].filter(Boolean).join(', ')}${saved.landmark ? ` (${saved.landmark})` : ''}` : '');
+    const phone = String(order.customer_phone || '');
 
-    let timelineHtml = '';
-    if (order.status === 'cancelled' || order.status === 'refunded') {
-      timelineHtml = `<div class="badge badge-error" style="font-size:var(--fs-sm);">This order was ${order.status}</div>`;
-    } else {
-      const currentIndex = TIMELINE_STEPS.indexOf(order.status === 'out_for_delivery' ? 'ready' : order.status);
-      timelineHtml = `<div class="timeline">${TIMELINE_STEPS.map((step, i) => `
-        <div class="timeline-step ${i < currentIndex ? 'is-done' : ''} ${i === currentIndex ? 'is-current' : ''}">
-          <div class="timeline-dot">${i <= currentIndex ? AromaIcons.icon('check', { size: 14 }) : ''}</div>
-          <div class="timeline-label">${TIMELINE_LABELS[step]}</div>
-        </div>`).join('')}</div>`;
-    }
-
-    const itemsHtml = (order.order_items || []).map((it) => `
-      <div class="flex-between" style="padding:var(--space-3) 0; border-bottom:1px solid var(--border-color);">
-        <span>${it.quantity}× ${it.meal_name}</span>
-        <strong>${formatNaira(it.line_total)}</strong>
-      </div>`).join('');
-
-    const payment = order.payments?.[0];
-
+    document.title = `Order #${order.order_number} — Aroma FoodLand`;
     contentEl.innerHTML = `
-      <div class="flex-between" style="margin-bottom:var(--space-6); flex-wrap:wrap; gap:8px;">
-        <div><h1>Order #${order.order_number}</h1><p class="text-muted">${new Date(order.created_at).toLocaleString('en-NG')}</p></div>
-        <span class="badge badge-accent" style="font-size:var(--fs-sm);">${order.status.replace('_', ' ')}</span>
-      </div>
+      <div class="od">
+        <header class="od-head">
+          <div>
+            <h1>Order <span class="aa-nowrap">#${escapeHtml(order.order_number)}</span></h1>
+            <p class="aa-sub">Placed ${new Date(order.created_at).toLocaleString('en-NG', { day: 'numeric', month: 'long', year: 'numeric', hour: 'numeric', minute: '2-digit', hour12: true })}</p>
+          </div>
+          ${Status.statusBadge(order.status)}
+        </header>
 
-      <div style="margin-bottom:var(--space-8);">${timelineHtml}</div>
+        ${progressHtml(order.status)}
 
-      <div style="background:var(--surface-color); border:1px solid var(--border-color); border-radius:var(--radius-md); padding:var(--space-5); margin-bottom:var(--space-5);">
-        <h3>Items</h3>
-        ${itemsHtml}
-        <div class="flex-between" style="margin-top:var(--space-3);"><span class="text-muted">Subtotal</span><span>${formatNaira(order.subtotal)}</span></div>
-        <div class="flex-between" style="margin-top:4px;"><span class="text-muted">Delivery fee</span><span>${formatNaira(order.delivery_fee)}</span></div>
-        <div class="flex-between" style="margin-top:8px;"><strong>Total</strong><strong>${formatNaira(order.total)}</strong></div>
-      </div>
+        <section class="aa-card od-main">
+          <h2>Items (${count})</h2>
+          <ul class="od-items">${items.map((it) => `
+            <li>
+              <span class="od-qty">${it.quantity}×</span>
+              <div>
+                <p class="od-name">${escapeHtml(it.meal_name)}</p>
+                <p class="od-each">${formatNaira(it.unit_price ?? it.line_total / it.quantity)} each</p>
+                ${it.special_instructions ? `<p class="od-each">Note: ${escapeHtml(it.special_instructions)}</p>` : ''}
+              </div>
+              <span class="od-line">${formatNaira(it.line_total)}</span>
+            </li>`).join('')}</ul>
+        </section>
 
-      <div style="background:var(--surface-color); border:1px solid var(--border-color); border-radius:var(--radius-md); padding:var(--space-5);">
-        <h3>Details</h3>
-        <dl style="display:grid; grid-template-columns: auto 1fr; gap:8px 16px; font-size:var(--fs-sm); margin-top:var(--space-3);">
-          <dt class="text-muted">Order type</dt><dd>${order.order_type.replace('_', ' ')}</dd>
-          ${order.delivery_address_text ? `<dt class="text-muted">Address</dt><dd>${order.delivery_address_text}</dd>` : ''}
-          <dt class="text-muted">Contact</dt><dd>${order.customer_name}, ${order.customer_phone}</dd>
-          <dt class="text-muted">Payment</dt><dd>${payment ? payment.payment_status : 'Not yet paid'}</dd>
-          ${order.special_instructions ? `<dt class="text-muted">Notes</dt><dd>${order.special_instructions}</dd>` : ''}
-        </dl>
-      </div>
+        <section class="aa-card od-summary">
+          <h2>Payment summary</h2>
+          <dl class="od-sum">
+            ${sum('Subtotal', formatNaira(order.subtotal))}
+            ${sum('Delivery fee', formatNaira(order.delivery_fee))}
+            ${Number(order.discount_amount) > 0 ? sum('Discount', `−${formatNaira(order.discount_amount)}`, 'is-discount') : ''}
+            ${sum('Total', formatNaira(order.total), 'is-total')}
+          </dl>
+          ${order.status === 'completed' ? `<a href="reviews.html?order_id=${encodeURIComponent(order.id)}" class="btn btn-primary">${icon('star', 18)} Leave a review</a>` : ''}
+        </section>
 
-      ${order.status === 'completed' ? `<a href="reviews.html?order_id=${order.id}" class="btn btn-primary" style="margin-top:var(--space-6);">Leave a review</a>` : ''}
-    `;
-    AromaIcons.hydrateIcons(contentEl);
+        <section class="aa-card od-details">
+          <h2>Order details</h2>
+          <dl class="od-info">
+            ${info(order.order_type === 'delivery' ? 'truck' : order.order_type === 'pickup' ? 'package' : 'utensils', 'Order type', escapeHtml(Status.type(order.order_type)))}
+            ${info('mapPin', 'Delivery address', escapeHtml(address))}
+            ${info('user', 'Contact', `${escapeHtml(order.customer_name)}${phone ? `<br><a href="tel:${escapeHtml(phone.replace(/[^\d+]/g, ''))}">${escapeHtml(phone)}</a>` : ''}`)}
+            ${info('card', 'Payment', Status.badge(pay.label, pay.tone))}
+            ${info('chat', 'Notes', escapeHtml(order.special_instructions || ''))}
+          </dl>
+        </section>
+      </div>`;
   } catch (err) {
-    contentEl.innerHTML = emptyState({ icon: 'alertCircle', title: 'Could not load this order', message: friendlyError(err) });
+    problem('Could not load this order', friendlyError(err));
   }
 });
