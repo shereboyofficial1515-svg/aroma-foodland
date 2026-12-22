@@ -112,7 +112,12 @@ const updateStatus = asyncHandler(async (req, res) => {
 // a customer can never touch their own role or active status this way.
 // ---------------------------------------------------------------------------
 const updateMe = asyncHandler(async (req, res) => {
-  const { data, error } = await supabaseAdmin.from('profiles').update(req.body).eq('id', req.user.id).select().single();
+  const changes = { ...req.body };
+  if (changes.notification_prefs) {
+    // Merge, so changing one switch never turns another back on.
+    changes.notification_prefs = { ...req.user.profile.notification_prefs, ...changes.notification_prefs };
+  }
+  const { data, error } = await supabaseAdmin.from('profiles').update(changes).eq('id', req.user.id).select().single();
   if (error) throw new AppError('Could not update your profile.', 500, 'UPDATE_FAILED');
   res.json({ success: true, user: data });
 });

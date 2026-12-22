@@ -92,6 +92,7 @@ function makeBookingController(table, { label, kind, notifyType = 'booking_updat
       metadata: { booking_id: id, table },
     });
     await sendEmail({
+      userId: data.user_id,
       to: data.customer_email,
       subject: `${label} Request ${status[0].toUpperCase()}${status.slice(1)} — Aroma FoodLand`,
       html: templates.bookingStatusUpdate(data, kind, admin_notes),

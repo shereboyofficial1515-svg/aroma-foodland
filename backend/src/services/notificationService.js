@@ -1,4 +1,5 @@
 const { supabaseAdmin } = require('../config/supabase');
+const { userAllows } = require('./notificationPrefs');
 
 // Central place that creates `notifications` rows. Keeping this as one
 // function (rather than scattering .insert() calls across controllers)
@@ -6,6 +7,8 @@ const { supabaseAdmin } = require('../config/supabase');
 // and is easy to extend (e.g. push notifications later).
 async function notify({ userId, type, title, message, metadata = null }) {
   if (!userId) return null; // guest orders/bookings have no account to notify
+  // Security notices always go through, whatever the customer's preferences.
+  if (type !== 'security' && !(await userAllows(userId, 'push'))) return null;
   const { data, error } = await supabaseAdmin
     .from('notifications')
     .insert({ user_id: userId, type, title, message, metadata })

@@ -1,5 +1,6 @@
 const { Resend } = require('resend');
 const { env } = require('../config/env');
+const { userAllows } = require('./notificationPrefs');
 
 const client = env.resend.enabled ? new Resend(env.resend.apiKey) : null;
 
@@ -8,12 +9,17 @@ const client = env.resend.enabled ? new Resend(env.resend.apiKey) : null;
 //    checkout/reservation flows (per the "no fake functionality" rule, the
 //    caller still gets an honest { sent: false, reason } back)
 //  - templates stay in one place (see ./emailTemplates.js)
-async function sendEmail({ to, subject, html }) {
+//  - pass `userId` when emailing a customer about their own activity, and it is
+//    skipped if they switched email notifications off. Leave it out for alerts
+//    to the restaurant and replies to the contact form.
+async function sendEmail({ to, subject, html, userId = null }) {
   if (!client) {
     // eslint-disable-next-line no-console
     console.warn(`[email] RESEND_API_KEY not configured — skipping email "${subject}" to ${to}`);
     return { sent: false, reason: 'EMAIL_NOT_CONFIGURED' };
   }
+
+  if (!(await userAllows(userId, 'email'))) return { sent: false, reason: 'USER_OPTED_OUT' };
 
   try {
     const { data, error } = await client.emails.send({

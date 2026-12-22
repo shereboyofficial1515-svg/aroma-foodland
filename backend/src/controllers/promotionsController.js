@@ -1,6 +1,7 @@
 const { supabaseAdmin } = require('../config/supabase');
 const { AppError, asyncHandler } = require('../utils/AppError');
 const { recordAudit } = require('../services/auditService');
+const { wantsPromotions } = require('../services/notificationPrefs');
 
 // ---------------------------------------------------------------------------
 // GET /api/v1/promotions — public: only currently-active promotions
@@ -24,7 +25,8 @@ const list = asyncHandler(async (req, res) => {
 // POST /api/v1/promotions  (staff+) — { title, message, target_audience,
 // starts_at, ends_at, is_active, broadcast: boolean }
 // broadcast=true also creates a `notifications` row for every user in the
-// target audience, so it shows up in their notification center immediately.
+// target audience who hasn't opted out, so it shows up in their notification
+// center immediately.
 // ---------------------------------------------------------------------------
 const create = asyncHandler(async (req, res) => {
   const { broadcast, ...payload } = req.body;
@@ -38,12 +40,13 @@ const create = asyncHandler(async (req, res) => {
 
   let notifiedCount = 0;
   if (broadcast) {
-    let userQuery = supabaseAdmin.from('profiles').select('id').eq('is_active', true);
+    let userQuery = supabaseAdmin.from('profiles').select('id, notification_prefs').eq('is_active', true);
     if (promo.target_audience === 'customers') userQuery = userQuery.eq('role', 'customer');
     if (promo.target_audience === 'staff') userQuery = userQuery.in('role', ['staff', 'manager', 'admin', 'super_admin']);
 
-    const { data: targetUsers } = await userQuery;
-    if (targetUsers?.length) {
+    const { data: audience } = await userQuery;
+    const targetUsers = (audience || []).filter((u) => wantsPromotions(u.notification_prefs));
+    if (targetUsers.length) {
       const rows = targetUsers.map((u) => ({
         user_id: u.id,
         type: 'promotion',

@@ -65,8 +65,8 @@ async function confirmPaymentByReference(reference, paystackData) {
 
   const { data: orderItems } = await supabaseAdmin.from('order_items').select('*').eq('order_id', updatedOrder.id);
 
-  await sendEmail({ to: updatedOrder.customer_email, subject: `Payment Received — #${updatedOrder.order_number}`, html: templates.paymentConfirmation(updatedOrder, updatedPayment) });
-  await sendEmail({ to: updatedOrder.customer_email, subject: `Order Confirmed — #${updatedOrder.order_number}`, html: templates.orderConfirmation(updatedOrder, orderItems || []) });
+  await sendEmail({ userId: updatedOrder.user_id, to: updatedOrder.customer_email, subject: `Payment Received — #${updatedOrder.order_number}`, html: templates.paymentConfirmation(updatedOrder, updatedPayment) });
+  await sendEmail({ userId: updatedOrder.user_id, to: updatedOrder.customer_email, subject: `Order Confirmed — #${updatedOrder.order_number}`, html: templates.orderConfirmation(updatedOrder, orderItems || []) });
 
   // Alert the restaurant's own inbox too, so staff notice a paid order even
   // before checking the admin dashboard — same pattern as the catering/hotel

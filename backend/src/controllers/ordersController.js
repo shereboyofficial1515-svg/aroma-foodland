@@ -110,7 +110,7 @@ const updateStatus = asyncHandler(async (req, res) => {
       metadata: { order_id: order.id },
     });
   }
-  await sendEmail({ to: order.customer_email, subject: `Order Update — #${order.order_number}`, html: templates.orderStatusUpdate(order) });
+  await sendEmail({ userId: order.user_id, to: order.customer_email, subject: `Order Update — #${order.order_number}`, html: templates.orderStatusUpdate(order) });
   await recordAudit({ userId: req.user.id, action: 'order_status_changed', resourceType: 'order', resourceId: id, metadata: { status }, ip: req.ip });
 
   res.json({ success: true, order });

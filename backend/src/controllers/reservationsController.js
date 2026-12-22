@@ -76,7 +76,7 @@ const create = asyncHandler(async (req, res) => {
     message: `We've received your reservation for ${reservation.guests} on ${reservation.reservation_date} at ${reservation.reservation_time}.`,
     metadata: { reservation_id: reservation.id },
   });
-  await sendEmail({ to: reservation.customer_email, subject: 'Reservation Received — Aroma FoodLand', html: templates.reservationConfirmation(reservation) });
+  await sendEmail({ userId: reservation.user_id, to: reservation.customer_email, subject: 'Reservation Received — Aroma FoodLand', html: templates.reservationConfirmation(reservation) });
 
   res.status(201).json({ success: true, reservation, message: 'Reservation received. We will confirm it shortly.' });
 });
@@ -124,10 +124,10 @@ const updateStatus = asyncHandler(async (req, res) => {
 
   if (status === 'confirmed') {
     await notify({ userId: reservation.user_id, type: 'reservation_confirmed', title: 'Reservation confirmed', message: `Your table for ${reservation.guests} on ${reservation.reservation_date} at ${reservation.reservation_time} is confirmed.`, metadata: { reservation_id: id } });
-    await sendEmail({ to: reservation.customer_email, subject: 'Reservation Confirmed — Aroma FoodLand', html: templates.reservationStatusUpdate(reservation) });
+    await sendEmail({ userId: reservation.user_id, to: reservation.customer_email, subject: 'Reservation Confirmed — Aroma FoodLand', html: templates.reservationStatusUpdate(reservation) });
   } else if (status === 'cancelled') {
     await notify({ userId: reservation.user_id, type: 'reservation_cancelled', title: 'Reservation cancelled', message: `Your reservation for ${reservation.reservation_date} at ${reservation.reservation_time} was cancelled.`, metadata: { reservation_id: id } });
-    await sendEmail({ to: reservation.customer_email, subject: 'Reservation Cancelled — Aroma FoodLand', html: templates.reservationStatusUpdate(reservation) });
+    await sendEmail({ userId: reservation.user_id, to: reservation.customer_email, subject: 'Reservation Cancelled — Aroma FoodLand', html: templates.reservationStatusUpdate(reservation) });
   }
 
   await recordAudit({ userId: req.user.id, action: 'reservation_status_changed', resourceType: 'reservation', resourceId: id, metadata: { status }, ip: req.ip });
@@ -222,7 +222,7 @@ const sendReminders = asyncHandler(async (req, res) => {
   let sent = 0;
   for (const r of reservations) {
     // eslint-disable-next-line no-await-in-loop
-    const result = await sendEmail({ to: r.customer_email, subject: 'Reservation Reminder — Aroma FoodLand', html: templates.reservationReminder(r) });
+    const result = await sendEmail({ userId: r.user_id, to: r.customer_email, subject: 'Reservation Reminder — Aroma FoodLand', html: templates.reservationReminder(r) });
     if (result.sent) sent += 1;
     // eslint-disable-next-line no-await-in-loop
     await notify({ userId: r.user_id, type: 'reservation_reminder', title: 'Reservation today', message: `Reminder: your table for ${r.guests} is booked today at ${r.reservation_time}.`, metadata: { reservation_id: r.id } });
